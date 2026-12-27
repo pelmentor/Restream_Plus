@@ -162,4 +162,7 @@ addopts = "-ra --strict-markers --strict-config"
 filterwarnings = [
   "error",
   "ignore::DeprecationWarning:passlib.*",
+  # starlette 0.49's test client names the type by anyio's old alias; the
+  # program itself does not import it. Goes when starlette can move past 0.49.
+  "ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning",
 ]

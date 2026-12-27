@@ -5,7 +5,6 @@ import { AwareDatetime } from "./_shared";
 export const SettingsView = z.object({
   first_run_complete: z.boolean(),
   idle_timeout_seconds: z.number().int(),
-  log_retention_days: z.number().int(),
   ingest_key_last4: z.string(),
   ingest_key_has_previous: z.boolean(),
   ingest_key_rotated_at: AwareDatetime.nullable(),
@@ -16,7 +15,6 @@ export type SettingsViewT = z.infer<typeof SettingsView>;
 
 export const SettingsUpdateRequest = z.object({
   idle_timeout_seconds: z.number().int().min(30).max(86400).optional(),
-  log_retention_days: z.number().int().min(1).max(365).optional(),
 });
 export type SettingsUpdateRequestT = z.infer<typeof SettingsUpdateRequest>;
 

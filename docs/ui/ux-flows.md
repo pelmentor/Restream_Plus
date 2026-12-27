@@ -20,7 +20,7 @@ The panel has exactly **two routes** (plus auth):
   /settings/targets/kick       ─ tab
   /settings/targets/vk         ─ tab
   /settings/targets/custom     ─ tab list of user-added custom targets
-  /settings/general            ─ ingest key, idle timeout, log retention
+  /settings/general            ─ ingest key, idle timeout
   /settings/security           ─ change password, rotate passphrase, API tokens
   /settings/sessions           ─ read-only past sessions history
   /settings/about              ─ version, build SHA, license, log path, links
@@ -219,7 +219,6 @@ to a user who deep-linked into a tab.
   OBS).
 - **Idle timeout** (seconds): the grace period workers wait after OBS
   disconnects before tearing down. Default 60 s. Slider 10–600.
-- **Log retention** (days): per-target ffmpeg log retention. Default 14.
 - **TLS**: status of the cert (self-signed / user-supplied / none),
   with a doc link.
 

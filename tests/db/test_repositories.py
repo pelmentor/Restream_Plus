@@ -345,7 +345,6 @@ class TestSettingsRepository:
         # after a fresh init.
         assert settings_dto.first_run_complete is True
         assert settings_dto.idle_timeout_seconds == 600
-        assert settings_dto.log_retention_days == 14
         assert len(settings_dto.ingest_key_current) >= 16
 
     @pytest.mark.asyncio
@@ -354,7 +353,6 @@ class TestSettingsRepository:
         before = await repo.get()
         updated = await repo.update(idle_timeout_seconds=120)
         assert updated.idle_timeout_seconds == 120
-        assert updated.log_retention_days == before.log_retention_days
         assert updated.ingest_key_current == before.ingest_key_current
 
     @pytest.mark.asyncio
@@ -362,8 +360,6 @@ class TestSettingsRepository:
         repo = SettingsRepository(session)
         with pytest.raises(ValueError, match="positive"):
             await repo.update(idle_timeout_seconds=0)
-        with pytest.raises(ValueError, match="positive"):
-            await repo.update(log_retention_days=-1)
 
     @pytest.mark.asyncio
     async def test_rotate_ingest_key_preserves_previous(self, session: AsyncSession) -> None:

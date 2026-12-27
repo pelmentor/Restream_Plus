@@ -58,7 +58,6 @@ def _project_settings(dto: SettingsDTO) -> SettingsView:
     return SettingsView(
         first_run_complete=dto.first_run_complete,
         idle_timeout_seconds=dto.idle_timeout_seconds,
-        log_retention_days=dto.log_retention_days,
         ingest_key_last4=last4,
         ingest_key_has_previous=dto.ingest_key_previous is not None,
         ingest_key_rotated_at=dto.ingest_key_rotated_at,
@@ -94,7 +93,6 @@ async def update_settings(
 ) -> SettingsView:
     updated = await SettingsRepository(session).update(
         idle_timeout_seconds=body.idle_timeout_seconds,
-        log_retention_days=body.log_retention_days,
     )
     await session.commit()
     audit = AuditLogRepository(state.sessionmaker)

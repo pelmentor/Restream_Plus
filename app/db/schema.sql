@@ -131,6 +131,7 @@ CREATE TABLE settings (
     id                          INTEGER PRIMARY KEY CHECK (id = 1),
     first_run_complete          INTEGER NOT NULL DEFAULT 0 CHECK (first_run_complete IN (0, 1)),
     idle_timeout_seconds        INTEGER NOT NULL DEFAULT 600,
+    -- Unused; kept because a schema change would make the program refuse existing databases.
     log_retention_days          INTEGER NOT NULL DEFAULT 14,
     -- OBS stream key currently accepted by the on_publish webhook.
     ingest_key_current          TEXT    NOT NULL,

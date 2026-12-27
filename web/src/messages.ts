@@ -249,9 +249,6 @@ const messages = {
     idleTimeoutLabel: "Idle timeout",
     idleTimeoutHelper:
       "How long workers wait after OBS disconnects before stopping the session.",
-    logRetentionLabel: "Log retention (days)",
-    logRetentionHelper:
-      "Per-target ffmpeg logs older than this are deleted on a daily sweep.",
   },
 
   security: {
@@ -313,7 +310,7 @@ const messages = {
     logsSection: "Logs",
     logsPath: "/data/logs/",
     logsHelper:
-      "Per-target ffmpeg logs and the control-plane log live here on the host.",
+      "nginx logs are kept here, inside the container. Control panel and ffmpeg messages are not: read them with docker logs.",
     licenseSection: "License",
     licenseLabel: "Apache-2.0",
     diagnosticsSection: "Diagnostics",

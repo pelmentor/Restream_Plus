@@ -9,7 +9,7 @@ ADR references:
 - ADR-0001 (stack)
 - ADR-0005 (auth bootstrap env vars)
 - ADR-0006 (passphrase is root of trust)
-- ADR-0007 (data dir layout, log retention)
+- ADR-0007 (data dir layout)
 - ADR-0010 (passphrase source modes — env vs paste)
 
 `SecretStr` is used for every credential-like field so that an

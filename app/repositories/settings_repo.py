@@ -23,7 +23,6 @@ class SettingsDTO(BaseModel):
 
     first_run_complete: bool
     idle_timeout_seconds: int
-    log_retention_days: int
     ingest_key_current: str
     ingest_key_previous: str | None
     ingest_key_rotated_at: AwareDatetime | None
@@ -65,7 +64,6 @@ class SettingsRepository:
         *,
         first_run_complete: bool | None = None,
         idle_timeout_seconds: int | None = None,
-        log_retention_days: int | None = None,
     ) -> SettingsDTO:
         values: dict[str, Any] = {"updated_at": datetime.now(tz=UTC)}
         if first_run_complete is not None:
@@ -74,10 +72,6 @@ class SettingsRepository:
             if idle_timeout_seconds <= 0:
                 raise ValueError("idle_timeout_seconds must be positive")
             values["idle_timeout_seconds"] = idle_timeout_seconds
-        if log_retention_days is not None:
-            if log_retention_days <= 0:
-                raise ValueError("log_retention_days must be positive")
-            values["log_retention_days"] = log_retention_days
         await self._s.execute(update(SettingsORM).where(SettingsORM.id == 1).values(**values))
         return await self.get()
 

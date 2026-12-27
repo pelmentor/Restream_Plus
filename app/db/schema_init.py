@@ -104,8 +104,9 @@ class SchemaVersionMismatchError(RuntimeError):
         super().__init__(
             f"DB schema version mismatch: on-disk={on_disk}, expected={expected}. "
             f"Restream_Plus does not auto-migrate (ADR-0007). "
-            f"To upgrade, export with the old image, start the new image "
-            f"against an empty data dir, then reimport. See docs/ops/upgrade.md."
+            f"There is no export or import: keep the old data dir for rollback, "
+            f"start the new image against an empty data dir and enter your "
+            f"configuration again. See docs/ops/upgrade.md."
         )
 
 
@@ -296,7 +297,6 @@ async def _seed_initial_rows(
             id=1,
             first_run_complete=1,
             idle_timeout_seconds=600,
-            log_retention_days=14,
             ingest_key_current=secrets.token_urlsafe(INGEST_KEY_BYTES),
             ingest_key_previous=None,
             ingest_key_rotated_at=None,

@@ -46,6 +46,16 @@ async def test_patch_settings_updates_values(auth_client: httpx.AsyncClient) -> 
 
 
 @pytest.mark.asyncio
+async def test_patch_settings_ignores_removed_field(auth_client: httpx.AsyncClient) -> None:
+    r = await auth_client.patch(
+        "/api/settings", json={"idle_timeout_seconds": 900, "log_retention_days": 14}
+    )
+    assert r.status_code == 200
+    assert r.json()["idle_timeout_seconds"] == 900
+    assert "log_retention_days" not in r.json()
+
+
+@pytest.mark.asyncio
 async def test_rotate_ingest_key_returns_plaintext_once(
     auth_client: httpx.AsyncClient,
 ) -> None:

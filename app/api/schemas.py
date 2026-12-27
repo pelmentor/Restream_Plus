@@ -21,7 +21,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, SecretStr
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, SecretStr, model_validator
 
 from app.domain.run_state import RunState
 from app.domain.target import TargetUiState
@@ -275,7 +275,6 @@ class SettingsView(BaseModel):
     model_config = ConfigDict(frozen=True)
     first_run_complete: bool
     idle_timeout_seconds: int
-    log_retention_days: int
     ingest_key_last4: str
     ingest_key_has_previous: bool
     ingest_key_rotated_at: AwareDatetime | None
@@ -288,7 +287,14 @@ class SettingsUpdateRequest(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
     idle_timeout_seconds: Annotated[int, Field(ge=30, le=86400)] | None = None
-    log_retention_days: Annotated[int, Field(ge=1, le=365)] | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _drop_removed_fields(cls, data: Any) -> Any:
+        """Ignore `log_retention_days`, which an already-open old page still sends."""
+        if isinstance(data, dict):
+            return {k: v for k, v in data.items() if k != "log_retention_days"}
+        return data
 
 
 class IngestKeyRotatedResponse(BaseModel):

@@ -34,15 +34,12 @@ export function GeneralTab(): ReactNode {
   const [oneTime, setOneTime] = useState<{ plaintext: string } | null>(null);
   const [confirmRotate, setConfirmRotate] = useState(false);
 
-  const form = useForm<{ idle: number; logs: number }>({
-    defaultValues: { idle: 60, logs: 14 },
+  const form = useForm<{ idle: number }>({
+    defaultValues: { idle: 60 },
   });
   useEffect(() => {
     if (data) {
-      form.reset({
-        idle: data.idle_timeout_seconds,
-        logs: data.log_retention_days,
-      });
+      form.reset({ idle: data.idle_timeout_seconds });
     }
   }, [data, form]);
 
@@ -85,10 +82,7 @@ export function GeneralTab(): ReactNode {
   const isDirty = form.formState.isDirty;
   const onSave = form.handleSubmit(async (vals) => {
     try {
-      await update.mutateAsync({
-        idle_timeout_seconds: vals.idle,
-        log_retention_days: vals.logs,
-      });
+      await update.mutateAsync({ idle_timeout_seconds: vals.idle });
       form.reset(vals);
     } catch {
       /* surfaced inline via mutation.isError */
@@ -231,21 +225,6 @@ export function GeneralTab(): ReactNode {
               ariaLabel={t("general.idleTimeoutLabel")}
               valueText={t("slider.seconds", { n: form.watch("idle") })}
               displayValue={`${form.watch("idle")} s`}
-            />
-          </Field>
-          <Field
-            label={t("general.logRetentionLabel")}
-            helper={t("general.logRetentionHelper")}
-          >
-            <Slider
-              value={form.watch("logs")}
-              onValueChange={(v) => form.setValue("logs", v, { shouldDirty: true })}
-              min={1}
-              max={90}
-              step={1}
-              ariaLabel={t("general.logRetentionLabel")}
-              valueText={`${form.watch("logs")}`}
-              displayValue={`${form.watch("logs")}`}
             />
           </Field>
           {update.isError && (

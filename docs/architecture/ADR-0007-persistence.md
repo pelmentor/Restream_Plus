@@ -14,7 +14,7 @@ The control plane needs to persist:
 - `credentials` (encrypted key material per target, lifetime metadata)
 - `audit_log` (append-only event stream — see scope below)
 - `sessions_history` (run sessions: start, end, per-target outcome — distinct from HTTP sessions)
-- `settings` (singleton: idle timeout, log retention, ingest key bag, first-run flag)
+- `settings` (singleton: idle timeout, ingest key bag, first-run flag)
 - A KV-shaped `system` table for internal markers (kdf-salt-rotated-at, last-passphrase-rotation, schema_version).
 
 Deployment is a single container with one writer (the control plane process).

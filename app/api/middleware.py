@@ -1,13 +1,13 @@
-"""LockedModeMiddleware — closes the Phase 3 deferred router-level guard.
+"""LockedModeMiddleware — a router-level locked-state guard.
 
-Phase 3's `require_unlocked_keys` dep at `app/auth/deps.py:147` only
+The `require_unlocked_keys` dep at `app/auth/deps.py:147` only
 fires on routes that declare it (transitively, via `SessionServiceDep`
-or `ApiTokenServiceDep`). Phase 6 adds many new routes — run control,
+or `ApiTokenServiceDep`). The HTTP layer adds many new routes — run control,
 targets CRUD, settings, nginx webhooks, health, WS — and a future
 handler that consumes `SessionDep` directly would silently bypass the
 guard.
 
-Per Phase 6 design memo §Q5: the fix is **middleware**, not a
+The fix is **middleware**, not a
 router-level Depends. Middleware runs unconditionally for every
 request and cannot be forgotten when a new router is added. The
 allowlist defines the small set of paths that MUST answer in locked
@@ -20,7 +20,7 @@ Allowlist (path-prefix match):
     /healthz, /readyz   — readiness probes; report locked state in body
     /internal/rtmp/*    — nginx webhooks; rejected by their own handler
                           in locked mode (they 503 so OBS publishes deny)
-    SPA root + assets   — covered via `STATIC_PATH_PREFIXES` when Phase 7
+    SPA root + assets   — covered via `STATIC_PATH_PREFIXES` once the app
                           mounts the SPA; the unlock UI must be reachable
                           to render the unlock screen at all.
 """
@@ -52,7 +52,7 @@ DEFAULT_ALLOWLIST: Final[tuple[str, ...]] = (
     "/livez",
     "/readyz",
     "/healthz",
-    # Tightened from `/internal/` per security review M-1: only the
+    # Narrower than `/internal/`: only the
     # nginx-rtmp webhooks need locked-mode reachability. A future
     # `/internal/debug` would NOT be allowlisted by accident.
     "/internal/rtmp/",
@@ -86,8 +86,8 @@ class LockedModeMiddleware(BaseHTTPMiddleware):
 
     Order matters: this middleware sits AFTER `TrustedHostMiddleware`
     (if any) and BEFORE any dependency that reads from the database
-    or constructs an auth service. The Phase 3 dep
-    `require_unlocked_keys` is still wired into individual handlers
+    or constructs an auth service. The
+    dependency `require_unlocked_keys` is still wired into individual handlers
     as a belt-and-suspenders layer; this middleware is the suspenders.
     """
 

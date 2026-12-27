@@ -1,6 +1,6 @@
 """Domain-layer state-machine exceptions.
 
-Per Phase 4 design memo Q2: a single base class plus two typed subclasses,
+A single base class plus two typed subclasses,
 so call sites can `except IllegalStateTransition` once at the boundary
 *or* narrow on a specific machine. The exception fields carry only enum
 values — no URLs, no keys, no usernames — so the structlog redaction

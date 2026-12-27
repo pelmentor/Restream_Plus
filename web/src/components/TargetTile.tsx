@@ -25,13 +25,13 @@ export interface TargetTileProps {
 }
 
 /**
- * Design-system §6.3 + phase-8-design-memo §L. Whole tile is one
+ * Design-system §6.3. Whole tile is one
  * keyboard button (Enter / Space → open slide-out). No nested
  * interactive elements.
  *
- * Status icons are Phosphor only (F# UI-E.theme-svg extension).
+ * Status icons are Phosphor only.
  *
- * Reviewer M-4: passes its `currentTarget` to `onOpen` so the
+ * passes its `currentTarget` to `onOpen` so the
  * Dashboard can capture an activator ref for focus-return on close.
  */
 export function TargetTile({ target, isOpen, onOpen }: TargetTileProps): ReactNode {
@@ -202,7 +202,7 @@ function metricsFor(target: TargetWithSnapshot): readonly Metric[] {
       { label: t("tile.metricDrops"), value: dash },
     ];
   }
-  // last_progress is the parsed ffmpeg progress frame (Phase-12 stats).
+  // last_progress is the parsed ffmpeg progress frame.
   // Absent → "—" rather than 0, because zero implies the worker is
   // actively pushing 0 Mbps, which would mislead the operator.
   const progress = primary.last_progress;

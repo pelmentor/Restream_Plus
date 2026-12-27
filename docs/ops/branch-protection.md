@@ -7,26 +7,19 @@ audience: maintainer
 # Branch protection
 
 How to configure GitHub branch protection on `main` so the required
-status checks match PA-30, and how to verify them.
+status checks match the list below, and how to verify them.
 
 ## What this configures
 
 The `main` branch's protection rule. Every push to `main` goes
-through a PR; every PR must have the 5 PA-30 required status checks
+through a PR; every PR must have the 5 required status checks
 green; admins are subject to the same rules.
 
 ## Contract
 
-From [phase-11-design-memo.md §I](../architecture/phase-11-design-memo.md):
-
-> **PA-30 (branch protection contract)**: required status checks are
-> `backend-test`, `backend-lint`, `frontend`, `backend-lockfile`,
-> `workflow-pins`. Plus: "Require linear history" ON, "Require branches
-> up to date" ON. Workflow-file paths AND job IDs are part of the
-> public CI contract; renames need an ADR + branch-protection update
-> in the same PR.
-
-`pr-image-smoke` is informational — visible signal, not blocking.
+Required status checks: `backend-test`, `backend-lint`, `frontend`,
+`backend-lockfile`, `workflow-pins`; branches up to date before merging;
+linear history; administrators are not exempt.
 
 ## How to set
 
@@ -38,18 +31,18 @@ GitHub UI navigation:
 | Setting | State | Source |
 | --- | --- | --- |
 | Branch name pattern | `main` | — |
-| Require a pull request before merging | ON | Phase 11 PR-only flow |
+| Require a pull request before merging | ON | All changes go through a PR |
 | ↳ Require approvals | `0` | Single-maintainer; no second reviewer |
 | ↳ Dismiss stale pull request approvals when new commits are pushed | ON | — |
-| Require status checks to pass before merging | ON | PA-30 |
-| ↳ Require branches to be up to date before merging | ON | PA-30 |
-| ↳ Required status checks | `backend-test`, `backend-lint`, `frontend`, `backend-lockfile`, `workflow-pins` | PA-30 — match exactly (S-7) |
+| Require status checks to pass before merging | ON | The five checks gate every merge |
+| ↳ Require branches to be up to date before merging | ON | A PR is checked against current `main` |
+| ↳ Required status checks | `backend-test`, `backend-lint`, `frontend`, `backend-lockfile`, `workflow-pins` | Match exactly |
 | Require conversation resolution before merging | ON | — |
-| Require linear history | ON | PA-30 |
+| Require linear history | ON | Keeps history bisectable |
 | Require signed commits | OFF | Defensible for single-admin; GitHub-account auth IS the trust boundary |
 | Require deployments to succeed | OFF | n/a — no GitHub Environments |
 | Lock branch | OFF | — |
-| Do not allow bypassing the above settings | ON | Even admin subject to checks (BA-26) |
+| Do not allow bypassing the above settings | ON | Even admin subject to checks |
 | Restrict who can push | OFF | Single-admin |
 | Allow force pushes | OFF | — |
 | Allow deletions | OFF | — |
@@ -136,14 +129,14 @@ on demand whenever a workflow job name changes.
 
 | Drift | Consequence |
 | --- | --- |
-| `required_checks` missing one of the 5 PA-30 names | A PR can merge without that gate. Worst case: a PR that fails `workflow-pins` (unpinned action SHA) silently weakens supply-chain guarantees. |
+| `required_checks` missing one of the 5 names | A PR can merge without that gate. Worst case: a PR that fails `workflow-pins` (unpinned action SHA) silently weakens supply-chain guarantees. |
 | Old check name still required but workflow job renamed | Branch is permanently un-mergeable for everyone, including you. Re-apply with the new name. |
 | `enforce_admins=false` | The maintainer can merge through red CI by clicking "Bypass". Defeats the purpose of branch protection for a single-maintainer project. |
-| `linear_history=false` | Merge commits land on main. History becomes harder to bisect; CI cache keys (Phase 11 PA-11) start straddling unrelated branches. |
-| `allow_force_pushes=true` | Maintainer can overwrite shipped commits. PA-19 tag immutability survives (tags are separate), but commit SHAs in past releases stop being authoritative. |
+| `linear_history=false` | Merge commits land on main. History becomes harder to bisect; CI cache keys start straddling unrelated branches. |
+| `allow_force_pushes=true` | Maintainer can overwrite shipped commits. Tag immutability survives (tags are separate), but commit SHAs in past releases stop being authoritative. |
 
 ## See also
 
 - [release-checklist.md](release-checklist.md) — step 9 verifies this.
 - [ghcr-retention.md](ghcr-retention.md) — companion repo-settings doc.
-- [phase-11-design-memo.md §I](../architecture/phase-11-design-memo.md) — PA-30 canonical statement.
+

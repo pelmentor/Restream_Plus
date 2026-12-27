@@ -2,8 +2,8 @@
  * Mirror of `app/api/errors.py::ErrorCode`. Frozen string union; if the
  * backend grows a new code, both sides update together.
  *
- * Phase 7 deliberately mirrors the existing 21 codes verbatim rather
- * than generating from OpenAPI (Rule №2: no cross-language codegen).
+ * This deliberately mirrors the existing 21 codes verbatim rather
+ * than generating from OpenAPI (no cross-language codegen).
  */
 export const ERROR_CODES = [
   "service_locked",
@@ -27,7 +27,7 @@ export const ERROR_CODES = [
   "auth_state_not_initialised",
   "not_found",
   "bad_request",
-  // Phase 9 additions — see phase-9-design-memo.md §K.
+  // Settings additions.
   "credential_not_found",
   "new_passphrase_too_weak",
   "same_passphrase",

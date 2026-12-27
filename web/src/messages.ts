@@ -1,5 +1,5 @@
 /**
- * All user-facing strings. Per ux-flows.md §8 (F# UX-F.messages-ts) and
+ * All user-facing strings. Per ux-flows.md §8 and
  * design-system.md §9, hardcoded JSX literals are a CI lint failure;
  * everything user-facing goes through this file.
  *
@@ -197,7 +197,7 @@ const messages = {
     clear: "Clear",
   },
 
-  // ---------------- Phase 9 — Settings ----------------
+  // ---------------- Settings ----------------
 
   settings: {
     backToDashboard: "← Dashboard",

@@ -56,5 +56,4 @@ async def test_publish_done_returns_200_and_notifies(
 # `request.client.host` against `_LOOPBACK_HOSTS`; the conftest of
 # `tests/api/` only ever runs against the loopback transport, so the
 # happy paths above implicitly exercise the loopback-accept branch.
-# A separate unit test on `_assert_loopback` is a follow-up if a
-# real-network exploit ever lands.
+# There is no separate unit test on `_assert_loopback`.

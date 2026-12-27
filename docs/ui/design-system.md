@@ -1,8 +1,7 @@
 # Design System
 
 The visual layer of the panel. Tokens, typography, components, motion,
-accessibility floors. Implements the requirements from the UI-designer
-and UX-architect prompts.
+accessibility floors.
 
 The design system **is the Tailwind v4 `@theme` block plus a small set
 of CSS custom properties**. There is no separate design-token JSON.
@@ -40,7 +39,7 @@ inline.
   --color-accent-strong:  220 88% 48%;    /* #1D4ED8 — hover */
   --color-accent-faint:   220 100% 96%;   /* #EFF4FF — selected row bg */
 
-  /* Semantic (per F# UI-A.contrast — fixed). Each semantic-strong is verified
+  /* Semantic (fixed). Each semantic-strong is verified
      against bg-base AND against its own semantic-faint. */
   --color-live:           142 71% 36%;    /* #15A24F — 4.62:1 vs bg-base; 4.55:1 vs live-faint */
   --color-live-faint:     142 76% 93%;    /* #DCFCE7 */
@@ -73,7 +72,7 @@ inline.
   --color-accent-strong:  220 95% 76%;    /* #87ABFF */
   --color-accent-faint:   220 60% 18%;    /* #1A2647 */
 
-  /* Semantic — DEEPENED faints per F# UI-A.contrast to ensure semantic-strong
+  /* Semantic — DEEPENED faints to ensure semantic-strong
      on semantic-faint passes AA. Each pair is independently verified. */
   --color-live:           142 65% 60%;    /* #5BD08A — 6.42:1 vs bg-base; 4.62:1 vs live-faint */
   --color-live-faint:     142 50% 13%;    /* DEEPENED from 16%. #103719 */
@@ -107,8 +106,7 @@ values `"light" | "dark" | "system"`. `"system"` removes the
 | `--font-sans`      | `Inter Variable, system-ui, -apple-system, "Segoe UI", sans-serif` | Default UI text              |
 | `--font-mono`      | `JetBrains Mono Variable, ui-monospace, "Cascadia Code", monospace` | Stream keys, log output, code |
 
-**Scale** (modular ratio 1.2 minor third, anchored at 16 px). Per F#
-UI-A.typescale: `--text-3xl` moves to 28 px to keep the ratio (24 × 1.17
+**Scale** (modular ratio 1.2 minor third, anchored at 16 px). `--text-3xl` moves to 28 px to keep the ratio (24 × 1.17
 ≈ 28); the prior 32 px slot is renamed `--text-display-sm`. `--text-2xl`
 line-height tightens from 1.35 to 1.25 to read as "appliance", not
 "marketing".
@@ -148,7 +146,7 @@ fetch, no FOIT/FOUT issues, no network dependency at runtime. Total
 --space-5:  20px
 --space-6:  24px     (between card sections)
 --space-8:  32px     (between page sections)
---space-10: 40px     (slide-out header strip; per F# UI-A.space-10)
+--space-10: 40px     (slide-out header strip)
 --space-12: 48px     (page top padding)
 --space-16: 64px     (hero-like spacing — used once, around START)
 --space-24: 96px
@@ -177,7 +175,7 @@ fetch, no FOIT/FOUT issues, no network dependency at runtime. Total
 --motion-flip:    200ms cubic-bezier(0.4, 0, 0.2, 1)   /* primary↔danger color crossfade */
 ```
 
-**Spring scope (per F# UI-E.spring-scope):** the spring is restricted to
+**Spring scope:** the spring is restricted to
 the press/release transform on the hero START/STOP button only — never
 applied to color transitions or label morphs. Variant flips
 (primary→danger and back) use `--motion-flip` with a brief pass through
@@ -206,7 +204,7 @@ Variants: `primary`, `danger`, `secondary`, `ghost`, `link`.
 Sizes: `sm` (28 px), `md` (36 px, default), `lg` (44 px — touch
 minimum), `xl` (80 px — for the START/STOP only).
 
-`xl` width is bounded per F# UI-C.start-width: `min-width: 280px;
+`xl` width is bounded: `min-width: 280px;
 max-width: 420px;`. Never full-card-width — the button is an
 *object*, not a banner.
 
@@ -223,7 +221,7 @@ Variant flip (e.g., `primary` → `danger` on START → STOP) uses
 `--motion-flip` for color, NEVER `--motion-spring`. Spring fires on
 press/release only.
 
-**Hero confirm-on-stop choreography (per F# UI-C.confirm-on-stop):**
+**Hero confirm-on-stop choreography:**
 when the user clicks STOP, the single button morphs in place into a
 two-pill segmented control showing `Stop · Cancel` for 3 s. The "Stop"
 pill is `danger`; "Cancel" is `secondary`. Auto-reverts to the single
@@ -235,10 +233,9 @@ the morphed component; arrow keys move between the two pills.
 <button class="btn btn--primary btn--xl">START</button>
 ```
 
-The label has no `aria-live` (per F# UX-E.double-live, F# UI's
-"single source of truth" rule). The badge in the header owns the
+The label has no `aria-live` (single source of truth). The badge in the header owns the
 single `aria-live="polite"` region for state announcements. The button
-itself uses no `aria-pressed` (per F# UX-E.aria-pressed: START/STOP
+itself uses no `aria-pressed` (START/STOP
 is two actions, not a toggle).
 
 ### 6.2 Status badge
@@ -256,7 +253,7 @@ under `prefers-reduced-motion`.
 Card with: platform icon, label, status pill, metrics grid (bitrate,
 fps, drops), action button.
 
-States (per F# UI-D, all enumerated):
+States (all enumerated):
 - `disabled` (muted, no metrics).
 - `disabled_misconfigured` — the "⚠ no key" tile for VK with no
   per-session credential present, or a target with an invalid URL.
@@ -271,8 +268,7 @@ States (per F# UI-D, all enumerated):
 - `error` — transient hard error (e.g., bad credential at handshake).
 
 The whole tile is keyboard-activatable as a single button that opens
-the details slide-out. Hero-card affordance during `live` (per F#
-UI-C.live-ambient): a 1 px outer ring in `--color-live-faint` plus
+the details slide-out. Hero-card affordance during `live`: a 1 px outer ring in `--color-live-faint` plus
 the badge dot pulse. The tile itself does NOT pulse — visual noise
 across N tiles is bad.
 
@@ -309,7 +305,7 @@ For per-target enabled flag. Radix Switch. Has a clear off/on
 distinction beyond color (the knob position is the primary signal).
 
 States: default-off, default-on, hover, focus-visible, disabled, and
-**loading** (per F# UI-D — when the toggle hits the API to enable/
+**loading** (when the toggle hits the API to enable/
 disable, the knob shows a small spinner overlay; the switch is
 non-interactive during the round-trip).
 
@@ -379,7 +375,7 @@ plane logs.
 
 ### 6.13 DestructiveConfirm
 
-Two flavors per F# UX-D / UI-B:
+Two flavors:
 
 - **Inline popconfirm** — anchored popover on small actions
   ("Disable just this target", "Remove API token"). Two pills:
@@ -414,15 +410,15 @@ Used on the Dashboard for the VK "paste your key" mid-flow ask.
 - Inset card under the hero. Tint: `--color-warn-faint` background,
   `--color-warn` left border (4 px).
 - Title, supporting text with a "Where do I find this key?" link to
-  the relevant platform's creator UI (per F# UX-B.vk-affordances).
-- For multi-VK case (F# UX-B.multi-vk): the body stacks one
+  the relevant platform's creator UI.
+- For multi-VK case: the body stacks one
   SecretField (variant `paste_only`) per enabled VK target, each
   labelled with the target's user-visible name.
 - Validation: per-key inline "looks valid" / "looks malformed" hint
   based on length + character set check (passive — not blocking).
 - Primary action "Use & start" (primary). Secondary "Skip VK Live
   this time" (ghost) — note copy is "Skip this time", not "Disable",
-  to be unambiguous (per F# UX-B.vk-affordances).
+  to be unambiguous.
 
 ### 6.16 Skeleton
 
@@ -499,7 +495,7 @@ delete target, rotate passphrase, regenerate ingest key.
 
 ### 6.21 RecentEventsMenu
 
-Header chrome dropdown (per F# UX-A.events-menu).
+Header chrome dropdown.
 
 - Bell icon with a tiny dot when unseen-events > 0.
 - Click opens a list of the last 50 in-session events: timestamp,
@@ -534,7 +530,7 @@ as width drops. Min card width 240 px keeps the metric grid readable.
 
 ## 8. Theme toggle component
 
-Per the UX-architect prompt's default requirement.
+
 
 ```html
 <div class="theme-toggle" role="radiogroup" aria-label="Theme">
@@ -563,8 +559,7 @@ Behaviorally:
 - A `<meta name="color-scheme" content="light dark">` lets browser UI
   (scrollbars, form controls) match the current theme.
 
-The icons are **Phosphor SVG components in v1** (per F# UI-E.theme-svg
-+ UX-E.theme-aria) — unicode glyphs render inconsistently across OSes
+The icons are **Phosphor SVG components in v1** — unicode glyphs render inconsistently across OSes
 (some platforms render them as color emoji, others as monochrome). The
 SVG icons inherit `currentColor`. `aria-hidden="true"` on the icon +
 explicit `aria-label` on the button override the emoji-based screen-
@@ -577,15 +572,14 @@ reader announcement that the original prototype would have produced.
 - All spacing uses tokenized utilities, no `padding: 13px` magic.
 - Every interactive element has a visible focus ring with ≥ 3 :1
   contrast against its background, ≥ 2 px thickness. **Focus-ring
-  fallback (per F# UI-E.focus-ring):** when the focused element's
+  fallback:** when the focused element's
   background is `--color-accent-faint` (e.g., a selected row that
   also has focus), the ring switches from `--color-accent` to
   `--color-fg-strong` to maintain contrast.
 - **Semantic-strong on semantic-faint pairings** (e.g.,
   `--color-error` on `--color-error-faint` for a danger pill) must
   be **independently** verified against AA — not assumed safe
-  because each component passes against `--color-bg-base`. Per F#
-  UI-A.contrast.
+  because each component passes against `--color-bg-base`.
 - Color contrast verified: WCAG AA for all text, AAA where the cost
   is zero.
 - All animation respects `prefers-reduced-motion`.
@@ -593,15 +587,14 @@ reader announcement that the original prototype would have produced.
   source of truth; client validation is UX).
 - No fixed pixel heights on text-containing elements — content must
   reflow when the user bumps font-size to 200 %.
-- **All user-facing strings live in `src/messages.ts`** (per F#
-  UX-F.messages-ts), even though i18n is out of scope for v1. The
+- **All user-facing strings live in `src/messages.ts`**, even though i18n is out of scope for v1. The
   file is the single seam for a future locale pass; hardcoded JSX
   strings are a CI lint failure.
-- **No `aria-pressed` on START/STOP** (per F# UX-E.aria-pressed).
-  No duplicate `aria-live` regions for the same state announcement
-  (per F# UX-E.double-live). The badge owns the single
+- **No `aria-pressed` on START/STOP**.
+  No duplicate `aria-live` regions for the same state announcement.
+  The badge owns the single
   `aria-live="polite"` region for run-state.
-- **Slide-out focus management** (per F# UX-F.focus-slideout): on
+- **Slide-out focus management**: on
   open, focus moves to the panel's close button. On close (via
   Escape, click-out, or close button), focus returns to the element
   that opened it (the activating tile).

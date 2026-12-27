@@ -26,7 +26,7 @@ class TargetType(str, Enum):
 class FormField(str, Enum):
     """Fields the Settings form may render for a target type.
 
-    The set is per-type; Phase 9 (frontend Settings) consumes it to
+    The set is per-type; the frontend Settings consumes it to
     decide which controls to draw. VK explicitly omits `STREAM_KEY`
     (the Dashboard's per-session prompt collects it instead).
     """

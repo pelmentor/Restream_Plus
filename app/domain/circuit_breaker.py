@@ -1,6 +1,6 @@
 """Worker circuit breaker policy per ADR-0003.
 
-Separated from the WorkerState machine on purpose (Phase 4 design memo Q3):
+Separated from the WorkerState machine on purpose:
 the breaker takes wall-clock time as input, the state machine does not.
 The state machine consumes the breaker's `BreakerVerdict` enum.
 

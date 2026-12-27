@@ -61,8 +61,7 @@ key, so compromise of one does not compromise the others) is
 load-bearing in this codebase; reusing `api-token-mac-v1` for the
 session-cookie fingerprint would have worked cryptographically (the
 256-bit cookie value makes cross-table brute search infeasible
-regardless) but blurs the trust boundary for no gain. Per Backend
-Architect review of Phase 3 auth: the extra `derive_subkey` call
+regardless) but blurs the trust boundary for no gain. The extra `derive_subkey` call
 costs nothing at boot and gives us a clean grep-able binding.
 
 ### Encryption of a credential (per ADR-0009, "Credential" is the
@@ -81,13 +80,13 @@ plaintext_key = None  # let the GC reap it
 ```
 
 - Nonce is unique per record. We do **not** reuse nonces.
-- **AAD does NOT contain `target_id`** (per F# BA-4 amendment). The
+- **AAD does NOT contain `target_id`**. The
   earlier draft used `target:{target_id}:stream_key:v1` as AAD, which
   meant a backup restored after the row was deleted-and-recreated
   could not be decrypted because the new `target_id` differed. With a
   per-record random salt + fixed-string type discriminator, the
-  ciphertext is portable across exports/imports as long as the row
-  itself is preserved (salt + nonce + ct together).
+  ciphertext stays valid when the row is copied to another database, as
+  long as salt, nonce and ciphertext travel together.
 - `last4` is stored separately so the UI can show "●●●● ●●●● ●●●● XXXX".
 - The plaintext is held in memory only long enough to encrypt. At
   worker-spawn time, the supervisor decrypts, formats the destination
@@ -128,7 +127,7 @@ key from memory anyway.
 - ❌ Audit log entries, target labels, target URLs, settings flags.
    These are not credentials.
 
-### Log redaction invariant (per F# SA-A leak)
+### Log redaction invariant
 
 Stream keys must **never** appear in any log file written under
 `/data/logs/`. The invariant is enforced by:
@@ -149,7 +148,7 @@ breaks.
 
 ### Migration / passphrase rotation — STOP-THE-WORLD operation
 
-Per F# SA-C.rot: rotation cannot happen while workers are running,
+Rotation cannot happen while workers are running,
 because workers hold derived keys in memory and a mid-rotation
 respawn would fail. Rotation is therefore explicitly a stop-the-world
 operation:
@@ -216,7 +215,7 @@ attacker may have captured plaintext keys before rotation.
   password," and the Argon2id derivation gives us legitimate resistance
   to weak choices.
 
-## In-process plaintext exposure (Phase 5 amendment, 2026-05-16)
+## In-process plaintext exposure (amendment, 2026-05-16)
 
 ADR-0003 §"Ingest credential threat model" already accepts that the
 **ingest** key is visible in the loopback ffmpeg's `/proc/<pid>/cmdline`,
@@ -224,7 +223,7 @@ on the basis that the same uid runs the entire container. This
 amendment makes the same acceptance explicit for **outbound** stream
 keys (Twitch / YouTube / Kick / VK Live / Custom):
 
-- Phase 5's `FFmpegWorker` passes the plaintext output URL — which
+- The `FFmpegWorker` passes the plaintext output URL — which
   embeds the platform stream key — as the last positional argument to
   `asyncio.create_subprocess_exec`. The URL therefore lives in the
   kernel-readable `/proc/<pid>/cmdline` for the lifetime of each

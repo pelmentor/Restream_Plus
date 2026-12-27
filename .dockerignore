@@ -1,7 +1,7 @@
 # Everything excluded by default; allowlist what the image needs.
 # Build context is small this way and free of secrets / cruft.
 #
-# Phase 10 §B I-B2 — the implicit exclusions cover: tests/, docs/,
+# the implicit exclusions cover: tests/, docs/,
 # .git/, web/node_modules/, htmlcov/, .pytest_cache/, .ruff_cache/,
 # .mypy_cache/. The `**` line at top is what blocks them. Don't
 # allowlist any of those unless you know why.

@@ -3,7 +3,7 @@
 # .github/checksums.env to stdout. Used by GHA workflows in place of
 # `cat .github/checksums.env >> $GITHUB_ENV` (safe but unvalidated) and
 # `set -a; . .github/checksums.env; set +a` (UNSAFE — shell-sources
-# attacker-influenceable content per H3 sec-reviewer).
+# attacker-influenceable content).
 #
 # The script:
 #   1. Parses .github/checksums.env line-by-line as plain text (NO shell

@@ -22,8 +22,7 @@ export interface UseRunStateResult {
  *
  * `runStartedAt` is derived from `run_state_changed_at` when (and only
  * when) the supervisor is in the `live` state. Survives reconnect
- * because the backend `state.full` carries the field (phase-8-design-
- * memo §A).
+ * because the backend `state.full` carries the field.
  */
 export function useRunState(): UseRunStateResult {
   const { data, isPending } = useQuery<RunStateViewT, ApiError>({

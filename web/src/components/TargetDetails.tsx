@@ -20,10 +20,10 @@ export interface TargetDetailsProps {
   readonly target: TargetWithSnapshot | null;
   readonly onClose: () => void;
   /**
-   * Reviewer M-4: the activating tile's button. On close, focus
+   * the activating tile's button. On close, focus
    * returns here. Without this, Radix's `modal={false}` mode drops
    * focus on document.body (no Dialog.Trigger reference to fall back
-   * on), violating F# UX-F.focus-slideout.
+   * on).
    */
   readonly triggerRef: RefObject<HTMLButtonElement | null>;
 }
@@ -31,7 +31,7 @@ export interface TargetDetailsProps {
 /**
  * Right-anchored slide-out (design-system §6.4) with
  * `modal={false}` — Dashboard stays interactive. Focus management per
- * F# UX-F.focus-slideout: on open, focus moves to close button; on
+ * On open, focus moves to close button; on
  * close, focus returns to the activating tile (Radix handles via
  * `onCloseAutoFocus` with the activator ref carried in the parent).
  */
@@ -85,9 +85,9 @@ export function TargetDetails({ target, onClose, triggerRef }: TargetDetailsProp
           id="target-details-slideout"
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => {
-            // Reviewer M-4: with modal={false} Radix has no Dialog.Trigger
+            // with modal={false} Radix has no Dialog.Trigger
             // to focus on close; thread the activator ref ourselves so
-            // keyboard users land back on the tile (F# UX-F.focus-slideout).
+            // keyboard users land back on the tile.
             e.preventDefault();
             triggerRef.current?.focus();
           }}

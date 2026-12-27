@@ -2,7 +2,7 @@
 
 Per ADR-0005 §"Boot-time KEK availability and locked-mode endpoint
 surface" (rate-limit paragraph). The policy was tightened by the
-Backend Architect agent ideation: two independent sliding-window
+use of two independent sliding-window
 counters (per-IP and per-username) where **both** must be under
 threshold for an attempt to proceed.
 
@@ -49,7 +49,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 DEFAULT_FAILURE_LIMIT: Final[int] = 5
 """ADR-0005: '5 attempts per IP per 15 minutes'. The same limit
-applies to the per-username bucket per the Phase 3 architect memo."""
+applies to the per-username bucket."""
 
 DEFAULT_WINDOW_SECONDS: Final[float] = 15 * 60.0
 """15-minute sliding window per ADR-0005."""
@@ -92,7 +92,7 @@ class LoginRateLimiter:
     Username keys go through `normalize_username` (NFKC + casefold +
     strip) before bucketing so an attacker can't multiply attempts by
     varying case or by injecting Unicode lookalikes (`ADMİN` vs
-    `admin`) — per Phase 3 security review finding #3.
+    `admin`).
     """
 
     def __init__(
@@ -190,7 +190,7 @@ def extract_client_ip(
 ) -> str:
     """Determine the request's client IP under the trusted-proxy rule.
 
-    Algorithm (Backend Architect Q4):
+    Algorithm:
 
     1. If the peer is missing entirely → return UNKNOWN_CLIENT_IP.
     2. If no trusted proxies are configured, or the peer is not in
@@ -247,7 +247,7 @@ def _strip_port(hop: str) -> str:
     """Strip a `:port` suffix (IPv4) or `[addr]:port` brackets (IPv6).
 
     No-op when the input is already a parseable bare IP. The order
-    matters: per Phase 3 security review #2, the naive `count(":") == 1`
+    matters: the naive `count(":") == 1`
     rule mis-handles unbracketed `IPv6:port` forms like `2001:db8::1:443`
     (4 colons → unchanged → wrong bucket). We resolve by parsing FIRST
     with `ipaddress.ip_address`: if the input is already a valid bare

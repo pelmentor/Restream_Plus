@@ -92,7 +92,7 @@ drain faster than ffmpeg emits; if the supervisor stalls, the worker's
 emit blocks. We log a watermark warning at slow sends."""
 
 LOG_RING_LINES: Final[int] = 200
-"""Per-worker stderr line retention for the WS slide-out (Phase 6)."""
+"""Per-worker stderr line retention for the WS slide-out."""
 
 _HARD_KILL_GRACE: Final[float] = 2.0
 """After SIGKILL, wait this long for the OS to reap before giving up."""
@@ -191,7 +191,7 @@ class FFmpegWorker:
     def snapshot(self) -> WorkerSnapshot:
         """Build a fresh `WorkerSnapshot` from current internal state.
 
-        The snapshot is the only data the domain layer (Phase 4) accepts
+        The snapshot is the only data the domain layer accepts
         about a Worker; the supervisor calls this on every drained event
         and pumps into `Target.ingest_snapshot()`.
         """
@@ -406,8 +406,8 @@ class FFmpegWorker:
 
         On a spawn-side failure, an error event is emitted and the
         method returns; the lifecycle loop then routes through the
-        breaker the same way as a non-zero exit (post-Phase-5 review
-        fix M-3: spawn failure and exit are equivalent failure causes).
+        breaker the same way as a non-zero exit
+        (spawn failure and exit are equivalent failure causes).
         """
         try:
             self._process = await self._process_spawner.spawn(

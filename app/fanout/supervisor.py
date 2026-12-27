@@ -1,21 +1,21 @@
-"""Supervisor — top-level orchestrator for Phase 5.
+"""Supervisor — top-level orchestrator of the fan-out.
 
 Owns:
 
 - The system-wide `RunState` (OFFLINE/STARTING/ARMED/LIVE/STOPPING/ERROR).
-- The map of in-memory `Target` aggregates (Phase 4 domain), keyed by
+- The map of in-memory `Target` aggregates (domain layer), keyed by
   target id, kept in sync with the DB on every state change.
 - The map of running `FFmpegWorker` instances, keyed by `WorkerId`.
 - The per-worker event-pump tasks that drain `worker.events()`, project
   to `WorkerSnapshot`, ingest into `Target`, and publish `BusEvent`s.
 - The plaintext-stream-key registration in `CredentialRegistry` for the
   lifetime of each worker (defence-in-depth alongside `RedactionSink`).
-- The 1-Hz heartbeat for `/readyz` (Phase 6 reads it).
+- The 1-Hz heartbeat for `/readyz` (the API reads it).
 - The two-TaskGroup shutdown choreography from ADR-0003: SIGTERM →
   STOPPING → per-worker SIGTERM → grace → SIGKILL → audit row.
 
 Configuration discovery is **event-driven, not poll-driven**: REST
-handlers (Phase 6) call `enable_target` / `disable_target` /
+handlers call `enable_target` / `disable_target` /
 `reset_target_worker` after committing their DB writes, and the
 supervisor re-reads the DB inside those calls. There is no background
 poll loop — the DB is the source of truth, the REST handler is the
@@ -83,7 +83,7 @@ is genuinely idle."""
 
 HEARTBEAT_STALE_AFTER: Final[timedelta] = timedelta(seconds=10)
 """ADR-0011 threshold for `/readyz` to consider the supervisor wedged.
-Phase 6's `/readyz` handler compares this against `heartbeat_age()`."""
+The `/readyz` handler compares this against `heartbeat_age()`."""
 
 WORKER_GRACE: Final[timedelta] = timedelta(seconds=5)
 """Per-worker SIGTERM-to-SIGKILL window during stop_run. Per ADR-0003."""
@@ -146,9 +146,9 @@ class Supervisor:
 
         self._run_state: RunState = RunState.OFFLINE
         # Wall-clock timestamp of the most recent `_run_state` transition.
-        # None until the first transition. Surfaced to the Phase 8 frontend
+        # None until the first transition. Surfaced to the frontend
         # via `RunStateView.run_state_changed_at` so a hard-reload mid-LIVE
-        # picks up the timer correctly (see phase-8-design-memo §A).
+        # picks up the timer correctly.
         self._run_state_changed_at: datetime | None = None
         self._targets: dict[str, Target] = {}
         self._workers: dict[WorkerId, FFmpegWorker] = {}
@@ -179,7 +179,7 @@ class Supervisor:
     async def run(self, bus: EventBus) -> None:
         """Run until `stop()`. Owns the supervisor TaskGroup.
 
-        The lifespan (Phase 6) creates the bus, constructs this object,
+        The lifespan creates the bus, constructs this object,
         and awaits `run(bus)` inside the API TaskGroup so a supervisor
         crash propagates to the API and triggers ASGI shutdown.
 
@@ -320,7 +320,7 @@ class Supervisor:
         VK per-session credentials are deleted before the run-session row
         closes — this is the single owner of the lifecycle. Each cleanup
         step is best-effort so a teardown failure cannot leave a VK key
-        in the DB or skip the audit (post-Phase-5 review fix).
+        in the DB or skip the audit.
         """
         async with self._lock:
             # STOPPING is a no-op (already in progress); OFFLINE/ERROR
@@ -358,7 +358,7 @@ class Supervisor:
                 raise teardown_exc
 
     # ------------------------------------------------------------------
-    # Per-target control (Phase 6 REST handlers call these)
+    # Per-target control (the REST handlers call these)
     # ------------------------------------------------------------------
 
     async def enable_target(self, target_id: str) -> None:
@@ -392,7 +392,7 @@ class Supervisor:
         await worker.user_reset()
 
     # ------------------------------------------------------------------
-    # nginx-rtmp webhook signals (Phase 6 wires the HTTP route)
+    # nginx-rtmp webhook signals (the API wires the HTTP route)
     # ------------------------------------------------------------------
 
     def notify_obs_publish_began(self) -> None:
@@ -468,8 +468,7 @@ class Supervisor:
             )
             # Register the secret AFTER URL composition; if anything in
             # the spawn path raises, unregister cleanly so the registry
-            # doesn't accumulate orphan plaintext entries
-            # (post-Phase-5 review fix H1).
+            # doesn't accumulate orphan plaintext entries.
             self._credential_registry.register(plaintext_key)
             self._registered_secrets[worker_id] = plaintext_key
             try:
@@ -572,7 +571,7 @@ class Supervisor:
                         )
                         # An audit row makes a tampering / KEK-mismatch
                         # event first-class rather than only a log line
-                        # (post-Phase-5 review fix L3). Skip the target;
+                        # Skip the target;
                         # supervisor proceeds with the rest.
                         self._decrypt_failures.append(t_dto.id)
                         plaintext = None
@@ -774,8 +773,7 @@ class Supervisor:
         """Schedule a `bus.notify()` and hold a strong reference.
 
         Without the strong reference, asyncio's own task tracking is
-        weak and the task can be GC'd before completion (post-Phase-5
-        review fix M-1 / M2). The done-callback prunes the set so it
+        weak and the task can be GC'd before completion. The done-callback prunes the set so it
         doesn't grow unbounded under steady state.
         """
         bus = self._bus
@@ -894,7 +892,7 @@ class Supervisor:
 
 def aggregate_health_for(target: Target) -> object:
     """Convenience re-export — aggregate_target_health(target) without
-    callers needing to import from `app.domain.health` directly. Phase 6
-    is the natural consumer.
+    callers needing to import from `app.domain.health` directly. The API
+    layer is the natural consumer.
     """
     return aggregate_target_health(target)

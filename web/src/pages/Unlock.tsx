@@ -43,7 +43,7 @@ export function UnlockPage(): ReactNode {
   }, [lockoutRemaining]);
 
   const mutation = useMutation<UnlockResponseT, ApiError, { passphrase: string }>({
-    // meta.silenceGlobalErrors — review M-1.
+    // The form shows its own errors, so the global toast is off.
     meta: { silenceGlobalErrors: true },
     mutationFn: (body) =>
       apiFetch(

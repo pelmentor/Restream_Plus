@@ -11,7 +11,7 @@ keys), and worked-with-an-asterisk for VK (single-use per broadcast,
 wiped after each session — implemented by *not* exposing it in Settings
 and prompting at START time, with field-clearing post-session).
 
-Software Architect review (F# SA-A1) named the problem: VK's per-session
+The problem: VK's per-session
 key was modelled as "a field we sometimes wipe" — a code branch that
 crossed three contexts (UI / control plane / secrets). That kind of
 coordination is exactly what aggregates exist to prevent.
@@ -81,7 +81,7 @@ supervisor queries it to know what to wipe at END.
 
 Per ADR-0006 amended (see that ADR), `Credential` ciphertexts use a
 per-record random `salt` field as AAD, not the row's primary key. This
-makes `Credential` rows portable across DB exports/imports.
+makes `Credential` rows portable between databases.
 
 ### "Stored key for next session only" advanced toggle (VK)
 
@@ -97,7 +97,7 @@ branch.
 
 ### Migration from the initial schema
 
-There is none. We have no production data. Per Rule №2, the schema in
+There is none. We have no production data. The schema in
 ADR-0007 ships with `targets` and `credentials` as separate tables from
 day one. No "v1 with key-on-target, v2 with split."
 

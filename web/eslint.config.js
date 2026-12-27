@@ -1,5 +1,5 @@
 // ESLint v9 flat config.
-// phase-7-design-memo §I: react/jsx-no-literals enforces the
+// react/jsx-no-literals enforces the
 // messages.ts-only convention. ignoreProps + a small allowlist of
 // typographic glyphs avoids the most common false positives.
 

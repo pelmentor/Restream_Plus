@@ -144,7 +144,7 @@ class SessionsHistoryRepository:
         """Return up to `limit` rows ordered by `started_at DESC`.
 
         `before` is a cursor — when supplied, only rows with
-        `started_at < before` are returned. Phase 6 code review H-3:
+        `started_at < before` are returned.
         the cursor must be pushed into the SQL, NOT applied in
         Python after a wider fetch — otherwise the "is there a next
         page?" signal is wrong whenever an in-window row falls out

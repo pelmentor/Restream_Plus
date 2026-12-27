@@ -14,7 +14,7 @@ import { LoginPage } from "@/pages/Login";
 import { NotFoundPage } from "@/pages/NotFound";
 import { UnlockPage } from "@/pages/Unlock";
 
-// Phase 9 — single lazy chunk for the entire Settings surface.
+// Single lazy chunk for the entire Settings surface.
 const LazySettings = lazy(() => import("@/pages/settings"));
 
 function SettingsBoundary(): ReactNode {

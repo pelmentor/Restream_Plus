@@ -1,6 +1,6 @@
 """Internal nginx-rtmp webhooks: /internal/rtmp/publish + /publish_done.
 
-Per Phase 6 design memo §Q9: these endpoints are called by nginx-rtmp
+These endpoints are called by nginx-rtmp
 from 127.0.0.1 inside the same container (ADR-0003). Authentication
 is loopback-only — the immediate peer IP must be a loopback address.
 `X-Forwarded-For` is NOT honoured here even if it's present (the
@@ -44,14 +44,14 @@ router = APIRouter(prefix="/internal/rtmp", tags=["internal"])
 def _assert_loopback(request: Request) -> None:
     """Reject any request whose immediate peer is not loopback.
 
-    Phase 6 design memo §Q9: the trusted-proxy logic is intentionally
+    The trusted-proxy logic is intentionally
     not consulted here. A request that reaches FastAPI on the
     `/internal/*` prefix from an external peer is a misconfiguration
     (or an attack) and must be rejected.
 
     Parsing via `ipaddress.ip_address` covers `127.0.0.0/8`, `::1`,
     and the IPv4-mapped IPv6 form `::ffff:127.0.0.1` (which arises in
-    dual-stack uvicorn deployments). Per security review H-1, we DO
+    dual-stack uvicorn deployments). We DO
     NOT include the string `"localhost"` — `request.client.host` is a
     numeric peer IP from the ASGI scope, never a hostname.
     """
@@ -130,7 +130,7 @@ def _keys_match(submitted: str, current: str, previous: str | None) -> bool:
 
     Always runs BOTH comparisons (no short-circuit on current-key
     match) so the wall-clock duration leaks nothing about WHICH key
-    matched — defence-in-depth per security review L-4. The cost is
+    matched — defence-in-depth. The cost is
     one extra `compare_digest` (sub-microsecond); the property is
     that a successful current-key match has the same timing as a
     successful previous-key match.

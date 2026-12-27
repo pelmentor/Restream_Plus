@@ -1,10 +1,10 @@
 /**
  * Central TanStack QueryKey constants.
  *
- * Cross-hook invalidation (per phase-9-design-memo §O) needs stable
- * importable keys; Phase 7/8's colocated `RUN_STATE_QUERY_KEY` inside
+ * Cross-hook invalidation needs stable
+ * importable keys; the colocated `RUN_STATE_QUERY_KEY` inside
  * `useRunState.ts` stays where it is and is re-exported here to keep
- * one canonical import path without churning Phase 8 files (Rule №2).
+ * one canonical import path without moving it.
  */
 
 export const SETTINGS_QUERY_KEY = ["settings"] as const;

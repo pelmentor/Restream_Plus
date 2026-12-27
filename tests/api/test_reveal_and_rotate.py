@@ -1,4 +1,4 @@
-"""Phase 9 endpoint tests — reveal-credential, reveal-ingest-key,
+"""Endpoint tests — reveal-credential, reveal-ingest-key,
 rotate-passphrase, sessions list/revoke, /api/about.
 
 Reveal endpoints reuse the existing `ready_key_material` fixture (the
@@ -417,7 +417,7 @@ async def real_unlocked_app(
         passphrase_source="paste",
         data_dir=tmp_path,
         admin_password=ADMIN_PASSWORD,
-        # Phase 10 §Q1: production default flipped to True; this fixture
+        # production default flipped to True; this fixture
         # doesn't run nginx, so opt out (matches conftest's _build_settings).
         healthz_check_nginx=False,
     )
@@ -546,7 +546,7 @@ async def test_rotate_passphrase_happy_path_rewraps_credentials(
     assert await km.verify_passphrase(new_passphrase) is True
     assert await km.verify_passphrase(initial) is False
 
-    # Sessions table is empty for the admin user (reviewer M-2 follow-up:
+    # Sessions table is empty for the admin user (
     # the previous assertion used `session_token_mac_key.hex()` as the
     # `user_id` and trivially returned no rows. Look up the admin's
     # real ID and assert).

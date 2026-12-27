@@ -18,7 +18,7 @@ export interface SparklineProps {
 /**
  * Design-system §6.9: 240×48 canvas, DPR-scaled, theme-aware via
  * MutationObserver. Reads resolved CSS custom-property values directly
- * (Phase 7 source-form deviation — tokens.css ships full `hsl(...)`).
+ * (tokens.css ships full `hsl(...)`).
  * Reduced-motion: straight lineTo (no bezier smoothing).
  */
 export function Sparkline({

@@ -2,20 +2,19 @@
 #
 # Restream_Plus — single-image build
 #
-# Four stages (Phase 10 design memo §A, runtime base updated Phase 11):
+# Four stages:
 #   1. frontend-builder  (node:22-alpine)             → /web/dist
 #   2. nginx-builder     (debian:12-slim)             → /usr/sbin/nginx + /etc/nginx/mime.types
 #   3. backend-builder   (python:3.12-slim)           → /opt/venv
 #   4. runtime           (python:3.12-slim-bookworm)  ← COPYs from all three
 #
-# Multi-arch ready (§L): builders pin --platform=$BUILDPLATFORM; runtime
-# inherits $TARGETPLATFORM. Phase 10 ships amd64 only; Phase 11's CI
+# Multi-arch ready: builders pin --platform=$BUILDPLATFORM; runtime
+# inherits $TARGETPLATFORM. The CI
 # extends to arm64 via the same Dockerfile.
 #
-# PINNING (§A, I-A1 aspirational): production images SHOULD pin every
-# FROM by @sha256:<digest>. Phase 10 ships with tag pins; Phase 11 CI
-# tightens via a Renovate/Dependabot bump flow (DEFER-OR-AMEND-4 of
-# the memo).
+# PINNING (aspirational): production images SHOULD pin every
+# FROM by @sha256:<digest>. These ship with tag pins; CI
+# tightens via a Renovate/Dependabot bump flow.
 
 # BuildKit auto-injects BUILDPLATFORM, TARGETPLATFORM, TARGETARCH, TARGETOS
 # at the global scope when referenced from `FROM --platform=...`. They MUST
@@ -33,25 +32,25 @@
 
 # Pin versions / SHAs in one place so release PRs touch a single block.
 # CI populates every value via --build-arg from .github/checksums.env
-# (PA-13, PA-14). Phase 10 defaults are retained here for local-dev
+# The defaults are retained here for local-dev
 # trust-on-first-build; CI rejects empty SHA values pre-build.
 #
-# R-14: NGINX_RTMP_MODULE_SHA bumped from the Phase 10 value
+# NGINX_RTMP_MODULE_SHA bumped from an earlier value
 # (9879e1de32b2624e44ec8d99a9e286d59c41bd54 — does NOT exist on GitHub)
 # to v1.2.2 release commit (23e1873aa62acb58b7881eed2a501f5bf35b82e9).
 ARG NGINX_VERSION=1.30.1
 ARG NGINX_RTMP_MODULE_SHA=23e1873aa62acb58b7881eed2a501f5bf35b82e9
 ARG S6_OVERLAY_VERSION=3.2.0.2
 
-# Reviewer H1 (Phase 10 security review) — supply-chain integrity.
+# Supply-chain integrity.
 # Each *_SHA256 ARG, when set to a non-empty value, gates the
 # corresponding tarball through `sha256sum -c -` immediately after
-# download. Production builds (Phase 11 CI + release flow) MUST set
+# download. Production builds (CI + release flow) MUST set
 # every SHA256 ARG via `--build-arg ...=<sha>`. Local development
 # builds leave them empty for the trust-on-first-build path; the
 # build prints a warning so the operator sees integrity is unchecked.
 #
-# CI sources values from .github/checksums.env (PA-14).
+# CI sources values from .github/checksums.env.
 # To bootstrap or refresh locally: scripts/refresh-checksums.sh.
 ARG NGINX_SHA256=""
 ARG NGINX_RTMP_MODULE_TARBALL_SHA256=""
@@ -59,7 +58,7 @@ ARG S6_OVERLAY_NOARCH_SHA256=""
 ARG S6_OVERLAY_X86_64_SHA256=""
 ARG S6_OVERLAY_AARCH64_SHA256=""
 
-# Phase 11 PB-14: SOURCE_DATE_EPOCH for reproducible image timestamps.
+# SOURCE_DATE_EPOCH for reproducible image timestamps.
 # CI sets this from `git log -1 --pretty=%ct`. Local builds leave it
 # empty; BuildKit then uses build-time as the fallback.
 ARG SOURCE_DATE_EPOCH=""
@@ -75,7 +74,7 @@ WORKDIR /web
 # Copy only the dep manifests first so a code-only change doesn't bust
 # the npm-install cache layer.
 COPY web/package.json web/package-lock.json* ./
-# PB-15 — verify every installed npm package's published signature against
+# Verify every installed npm package's published signature against
 # npm's keyserver. Catches malicious republishes under existing version
 # tags (the 2024 ultralytics / tj-actions class of compromise).
 RUN npm ci --no-audit --no-fund \
@@ -90,7 +89,7 @@ RUN npm run build
 # Compiles nginx from source with nginx-rtmp-module statically linked.
 # We choose source build (not apt's nginx + apt's libnginx-mod-rtmp) because
 # the Debian-shipped module is too old for the directives we use (see
-# ADR-0003 §"Hard kill" + Phase 10 design memo §A).
+# ADR-0003 §"Hard kill").
 # ===========================================================================
 FROM --platform=$BUILDPLATFORM debian:12-slim AS nginx-builder
 
@@ -114,7 +113,7 @@ WORKDIR /tmp/build
 
 # Fetch nginx + nginx-rtmp-module. Each fetched as a tarball; nothing
 # floats — both pinned by version (nginx) and commit SHA (the module).
-# Reviewer H1: SHA-256 verification gates each download when the
+# SHA-256 verification gates each download when the
 # corresponding *_SHA256 ARG is set. Empty ARG = trust-on-first-build
 # with a stderr warning so the gap is loud.
 RUN curl -fsSL "https://nginx.org/download/nginx-${NGINX_VERSION}.tar.gz" \
@@ -141,7 +140,7 @@ RUN curl -fsSL "https://nginx.org/download/nginx-${NGINX_VERSION}.tar.gz" \
 # require `--with-stream` to opt in) — we never pass that flag, so no
 # `--without-stream` toggle is needed (and 1.25+ removed it as an
 # `invalid option` anyway). v1 has no RTMPS-from-OBS path per ADR-0003
-# threat model + Phase 10 §H DA-1.
+# threat model.
 WORKDIR /tmp/build/nginx-${NGINX_VERSION}
 # hadolint ignore=DL3003
 RUN ./configure \
@@ -171,7 +170,7 @@ RUN ./configure \
 # Build a pinned venv at /opt/venv from docker/requirements.hashes.lock.
 # Generated by `uv pip compile --generate-hashes --universal` per
 # scripts/regenerate-lockfile.sh; lockfile contains transitive closure
-# with per-platform hashes. PB-1 + PB-2: --require-hashes is the only
+# with per-platform hashes. --require-hashes is the only
 # install mode (no --no-deps fallback path).
 # ===========================================================================
 FROM --platform=$BUILDPLATFORM python:3.12-slim AS backend-builder
@@ -194,8 +193,8 @@ RUN apt-get update \
 RUN python -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
 
-# PB-1: --require-hashes enforces every package + every wheel SHA-256.
-# PB-17: no --no-deps (--require-hashes implies an exhaustive closure).
+# --require-hashes enforces every package + every wheel SHA-256.
+# No --no-deps (--require-hashes implies an exhaustive closure).
 # --no-compile: skip pip's install-time .pyc bytecode generation pass
 # (PYTHONDONTWRITEBYTECODE=1 only prevents runtime .pyc creation, not
 # install-time). Some wheels (e.g., websockets, anyio) still ship
@@ -218,7 +217,7 @@ RUN pip install --no-cache-dir --no-compile --require-hashes -r /tmp/requirement
 # image is built on debian:12-slim with python 3.12 pre-installed under
 # /usr/local — matches the backend-builder stage's interpreter.
 # Final image target: ≤720 MB uncompressed (CI fails above that per the
-# H1 size check in ci.yml + build-image.yml). The original Phase 10
+# H1 size check in ci.yml + build-image.yml). The original
 # target of ≤400/420 MB was speculation never validated by a real
 # Docker build; first real measurement on amd64 was 669 MB, with
 # ffmpeg (~150-200 MB) being the largest single contributor.
@@ -240,13 +239,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # Runtime apt packages: ffmpeg (passthrough relay), ca-certificates (TLS
 # to Twitch/YT/Kick), curl (operator debug + HEALTHCHECK), tzdata
 # (Python tz-aware datetime in /api/about), libcap2-bin (setcap step
-# below), netcat-openbsd (nginx readiness poll wrapper §C), tini
+# below), netcat-openbsd (nginx readiness poll wrapper), tini
 # (vestigial reaper — kept for `docker exec` debugging, ~100 KB),
 # Python 3.12 is provided by the python:3.12-slim-bookworm base image
 # (under /usr/local). Apt installs only the non-Python runtime deps,
 # then runs `apt-get upgrade` to pick up Debian point-release security
 # fixes (dpkg + libc6 + libsystemd in particular — surfaced by the
-# Phase 11 grype scan as HIGH+ fixable CVEs against the base image
+# grype scan as HIGH+ fixable CVEs against the base image
 # snapshot we started with).
 # hadolint ignore=DL3008,DL3015
 RUN apt-get update \
@@ -267,7 +266,7 @@ RUN apt-get update \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
 
-# Create the runtime user. uid 10001 is LOAD-BEARING per Phase 10 §F.
+# Create the runtime user. uid 10001 is LOAD-BEARING.
 # Operators with pre-existing /data mounts chown to this uid; do not
 # change it without a major version bump.
 RUN groupadd --system --gid 10001 restream \
@@ -277,7 +276,7 @@ RUN groupadd --system --gid 10001 restream \
 # Install s6-overlay v3. Two tarballs: noarch + per-arch.
 # TARGETARCH is Docker's (`amd64`/`arm64`); s6 uses kernel arch
 # (`x86_64`/`aarch64`). Translate.
-# Reviewer H1: per-tarball SHA-256 verification gated by build-args.
+# Per-tarball SHA-256 verification gated by build-args.
 RUN case "${TARGETARCH}" in \
         amd64)   S6_ARCH=x86_64;  S6_ARCH_SHA="${S6_OVERLAY_X86_64_SHA256}"  ;; \
         arm64)   S6_ARCH=aarch64; S6_ARCH_SHA="${S6_OVERLAY_AARCH64_SHA256}" ;; \
@@ -305,7 +304,7 @@ RUN case "${TARGETARCH}" in \
 COPY --from=nginx-builder /usr/sbin/nginx /usr/sbin/nginx
 COPY --from=nginx-builder /etc/nginx/mime.types /etc/nginx/mime.types
 
-# Phase 10 §G — grant CAP_NET_BIND_SERVICE so nginx can run as the
+# Grant CAP_NET_BIND_SERVICE so nginx can run as the
 # `restream` user (not root) AND bind privileged ports if/when we
 # expose one (future :443 panel). Currently unused (1935 + 8000 are
 # both >1024) but pre-applied for forward compatibility. The cap is
@@ -315,7 +314,7 @@ COPY --from=nginx-builder /etc/nginx/mime.types /etc/nginx/mime.types
 # Note: any `docker exec -u 0` that replaces this binary loses the
 # cap silently — re-apply with the same setcap command after.
 #
-# Reviewer L3 — build-time tripwire so a Dockerfile reorder that
+# Build-time tripwire so a Dockerfile reorder that
 # accidentally setcaps a different binary, or a `libcap2-bin` removal,
 # fails the build instead of producing a silently-incapable image
 # (which v1 wouldn't notice because 1935+8000 are >1024, but the
@@ -328,13 +327,12 @@ RUN setcap cap_net_bind_service=+ep /usr/sbin/nginx \
 COPY --from=backend-builder /opt/venv /opt/venv
 
 # Application code. Owned by root:root 0755 — read-only at runtime
-# (defense in depth per I-F5).
+# (defense in depth).
 WORKDIR /app
 COPY app/ /app/app/
 
-# Built frontend assets. Served via FastAPI's StaticFiles in a future
-# step (currently the SPA is served by the same uvicorn process; the
-# index.html lives under /app/web/dist/).
+# Built frontend assets, served by the same uvicorn process; the
+# index.html lives under /app/web/dist/.
 COPY --from=frontend-builder /web/dist /app/web/dist/
 
 # nginx config + s6 service tree + entrypoint + healthcheck.
@@ -350,7 +348,7 @@ RUN chmod 0755 /entrypoint.sh /usr/local/bin/healthcheck.sh \
 
 # Pre-create /data as the volume mount point. Anonymous volumes
 # inherit this ownership; bind-mounts are chowned by `init-data` on
-# first boot (per Phase 10 §F).
+# first boot.
 RUN mkdir -p /data /data/logs /data/tls /run/nginx \
  && chown -R restream:restream /data /run/nginx \
  && chmod 0750 /data /data/logs /data/tls
@@ -361,10 +359,10 @@ EXPOSE 1935/tcp 8000/tcp
 VOLUME ["/data"]
 
 # Entrypoint runs as root briefly (chown handled by init-data oneshot,
-# not here — see Phase 10 §K). Last line execs /init so PID 1 = s6.
+# not here — see entrypoint.sh). Last line execs /init so PID 1 = s6.
 ENTRYPOINT ["/entrypoint.sh"]
 
-# HEALTHCHECK contract per Phase 10 §H. /livez (NOT /readyz) because
+# HEALTHCHECK contract. /livez (NOT /readyz) because
 # /readyz fails in paste mode forever until human action.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD /usr/local/bin/healthcheck.sh

@@ -59,7 +59,7 @@ class RedactionSink:
     Construction:
       sink = RedactionSink(worker_url="rtmp://host/app/<plaintext-key>")
 
-    Usage in Phase 5 (the FFmpegWorker stderr pump):
+    Usage (the FFmpegWorker stderr pump):
       while True:
           chunk = await proc.stderr.read(4096)
           if not chunk:
@@ -87,7 +87,7 @@ class RedactionSink:
         through their own writer (structured logger / ring buffer) and
         own framing decisions.
 
-        Force-split discipline (post-Phase-5 review fix): a worker URL
+        Force-split discipline: a worker URL
         could otherwise straddle the `MAX_LINE_LEN` cap and leak its
         key half across two emissions. To prevent this, when the
         buffer reaches the cap we wait for `MAX_LINE_LEN + url_len`

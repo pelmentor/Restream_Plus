@@ -312,7 +312,7 @@ def test_property_registered_secret_never_appears_in_redacted_output(
 ) -> None:
     """For any registered secret, no string output from the processor contains it.
 
-    Phase 1 acceptance criterion via property test: 100 random credentials in
+    Property test: 100 random credentials in
     varied surrounding text, none must appear in the output.
     """
     registry = CredentialRegistry()

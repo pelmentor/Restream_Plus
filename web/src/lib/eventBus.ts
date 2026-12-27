@@ -1,7 +1,7 @@
 /**
  * Tiny string-keyed event emitter.
  *
- * Phase 7 uses it for ONE thing: `apiFetch` errors that the top-level
+ * The app uses it for ONE thing: `apiFetch` errors that the top-level
  * `App` subscriber needs to react to (401 → /login, 503-locked →
  * /unlock). `apiFetch` itself stays pure (no React, no router); the
  * bus is the seam.

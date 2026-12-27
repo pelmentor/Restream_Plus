@@ -25,7 +25,7 @@ interface PendingState {
 /**
  * Singleton context provider + dialog body. Mount once inside
  * `<RequireAuth>`, as a sibling of `<StatusStreamHost>` and
- * `<AppShell>` (phase-9-design-memo §C / §U.1).
+ * `<AppShell>`.
  *
  * Concurrent calls reject the second with `REPROMPT_BUSY` — there's no
  * UX in which two destructive ops should fire in parallel.
@@ -144,7 +144,6 @@ function AuthRepromptDialog(props: AuthRepromptDialogProps): ReactNode {
       // Reset to null once the countdown reaches 0 so the form
       // re-enables — leaving it at 0 leaves the submit guard
       // (`retryAfter !== null`) blocking submission indefinitely
-      // (reviewer M-1).
       setRetryAfter((s) => (s === null || s <= 1 ? null : s - 1));
     }, 1000);
     return () => clearInterval(id);

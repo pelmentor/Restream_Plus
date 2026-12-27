@@ -1,12 +1,12 @@
 #!/bin/sh
-# Phase 10 §C — nginx longrun with readiness gating.
-# Reviewer L5: nginx + the readiness wrapper need NO RESTREAM_* env;
+# The nginx longrun with readiness gating.
+# nginx + the readiness wrapper need NO RESTREAM_* env;
 #   plain /bin/sh narrows the in-container env-var blast radius (only
 #   control-plane/run uses with-contenv).
-# Reviewer I3: set -eu so an exec failure (wrong nginx path, missing
+# set -eu so an exec failure (wrong nginx path, missing
 #   binary, missing `nc`) fails the run script immediately and lets
 #   s6 surface the crash + apply the finish-script backoff.
-# Reviewer M4: umask 027 so any logs nginx creates in /data/logs/ are
+# umask 027 so any logs nginx creates in /data/logs/ are
 #   not world-readable on the host bind-mount.
 #
 # nginx binds in foreground; this wrapper polls loopback :1935 and
@@ -14,14 +14,14 @@
 # is ready. control-plane then starts (its s6 dep on nginx waits for
 # `ready`, not just `started`).
 #
-# The setcap on /usr/sbin/nginx (Dockerfile §G) is currently unused —
+# The setcap on /usr/sbin/nginx (Dockerfile) is currently unused —
 # v1 ports 1935 + 8000 are both > 1024 — but pre-applied for forward
 # compatibility with a future TLS panel on :443. The nginx master
 # process here still starts as root (s6's default uid for longruns);
 # nginx.conf's `user restream;` drops the WORKERS to restream after
-# the master binds. Reviewer M1: this contradicts an earlier memo
-# claim that master ran as restream — the design memo is corrected;
-# this comment is the authoritative source.
+# the master binds. An earlier
+# note claimed that the master ran as restream; that is wrong, and
+# this comment describes what actually happens.
 set -eu
 umask 027
 
@@ -34,7 +34,7 @@ i=0
 while [ "$i" -lt 50 ]; do
     if nc -z 127.0.0.1 1935 2>/dev/null; then
         # Notify s6 we're ready. Single byte over fd 3 + close.
-        # Reviewer M5: `exec 3>&-` closes the write-end of the s6
+        # `exec 3>&-` closes the write-end of the s6
         # notification pipe in this shell process so it isn't inherited
         # into nginx workers (defense in depth — nginx workers are
         # already forked before this poll succeeds, but if any future

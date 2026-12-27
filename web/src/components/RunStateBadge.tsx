@@ -9,14 +9,9 @@ import { t } from "@/messages";
 import type { RunStateT } from "@/lib/schemas/run";
 
 /**
- * Replaces Phase 7's <RunStateBadgeStub>. Owns the single
- * `aria-live="polite"` region for run-state announcements
- * (F# UX-E.double-live).
+ * Owns the single `aria-live="polite"` region for run-state announcements.
  *
- * Per phase-8-design-memo §H: the wrapping role + live region from the
- * stub is preserved IN PLACE; only the body becomes dynamic. Clicking
- * the badge scrolls to (or navigates to) the Dashboard hero per
- * F# UX-A.badge-from-settings.
+ * Clicking the badge scrolls to (or navigates to) the Dashboard hero.
  */
 export function RunStateBadge(): ReactNode {
   const { runState, runStartedAt } = useRunState();
@@ -39,11 +34,10 @@ export function RunStateBadge(): ReactNode {
     void navigate("/");
   }
 
-  // Reviewer H-1: `aria-live` on an interactive `<button>` is invalid
+  // `aria-live` on an interactive `<button>` is invalid
   // ARIA (1.2 §6.2.14) — screen readers ignore live-region announcements
   // when focus is on the element. Keep the live region on a wrapping
-  // `<div role="status">`, with the activator button inside (matches the
-  // Phase 7 stub contract: "the wrapping live region stays").
+  // `<div role="status">`, with the activator button inside.
   return (
     <div
       role="status"

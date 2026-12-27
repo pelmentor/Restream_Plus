@@ -7,7 +7,7 @@
 #   - Renovate's postUpgradeTasks hook (.github/renovate.json5) when its
 #     customManagers update one of the version fields in this file
 #
-# SECURITY (H3, H4 sec-reviewer):
+# SECURITY:
 #   Version fields enter this script from Renovate's customManagers, which
 #   pull tag/release names directly from upstream GitHub APIs. A compromised
 #   upstream that publishes a tag with shell-metachars (e.g. `v3.2.0.2;rm

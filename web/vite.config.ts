@@ -49,9 +49,8 @@ export default defineConfig({
   },
   test: {
     // Pure-function tests only — no DOM, no React. The wsReducer is
-    // the highest-risk piece in Phase 8 (phase-8-design-memo §M) and
-    // is testable as a pure function. Component tests are deferred
-    // to a future Phase 8b.
+    // the highest-risk piece in the status stream and
+    // is testable as a pure function. There are no component tests.
     environment: "node",
     include: ["src/**/*.test.ts"],
   },

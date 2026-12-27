@@ -1,11 +1,11 @@
 """Test surface for the Supervisor — `FakeSupervisor`.
 
-Mirrors Phase 5's pattern of putting test fakes alongside the
+Follows the pattern of putting test fakes alongside the
 production code they support (the `FakeProcessSpawner` at
 `tests/fanout/_fakes.py` is for the process boundary; this one is
 for the supervisor's public surface).
 
-`FakeSupervisor` implements the exact public method set the Phase 6
+`FakeSupervisor` implements the exact public method set the
 HTTP handlers call:
 
   - `start_run` / `stop_run`
@@ -20,8 +20,8 @@ Tests can call `inject_target_snapshot` to push a `TargetSnapshotEvent`
 onto the real bus, drive `set_run_state` to force a `RunStateChangedEvent`,
 and assert that handlers see the projected wire shape.
 
-Underscore-prefix module name marks this as test-only — Phase 7
-frontend code or app code MUST NOT import this.
+Underscore-prefix module name marks this as test-only:
+app code MUST NOT import this.
 """
 
 from __future__ import annotations

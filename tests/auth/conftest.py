@@ -35,7 +35,7 @@ def build_settings(tmp_path: Path, **overrides: object) -> AppSettings:
         "passphrase_source": "paste",
         "data_dir": tmp_path,
         "admin_password": "admin-password-test-12345",
-        # Phase 10 §Q1 / I-Q1: production default flipped to True; this
+        # Production default flipped to True; this
         # suite does not run nginx — opt out to match the contract.
         "healthz_check_nginx": False,
     }
@@ -122,7 +122,7 @@ async def admin_user_id(
     sessionmaker_factory: async_sessionmaker[AsyncSession],
 ) -> str:
     """The id of the bootstrap admin row. Tests that create api_tokens
-    need this to satisfy the `api_tokens.user_id` FK (Phase 6 schema
+    need this to satisfy the `api_tokens.user_id` FK (schema
     change). `schema_init` seeds a single admin row with a fresh
     `uuid.uuid4().hex` id, so we look it up by username rather than
     pinning a value."""

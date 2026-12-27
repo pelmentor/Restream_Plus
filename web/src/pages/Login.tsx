@@ -45,7 +45,7 @@ export function LoginPage(): ReactNode {
   }, [lockoutRemaining]);
 
   const loginMutation = useMutation<LoginResponseT, ApiError, { username: string; password: string }>({
-    // meta.silenceGlobalErrors — review M-1: prevents the MutationCache
+    // meta.silenceGlobalErrors: prevents the MutationCache
     // from racing this mutation's inline handlers when login itself
     // returns 401/503.
     meta: { silenceGlobalErrors: true },
@@ -107,7 +107,7 @@ export function LoginPage(): ReactNode {
     <AuthLayout>
       <form onSubmit={handleSubmit} noValidate>
         {/* Hidden username for password managers. Load-bearing per
-            phase-7-design-memo §G — without it, browser credential
+            without it, browser credential
             saving silently degrades. */}
         <input
           type="text"

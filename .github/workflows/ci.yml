@@ -9,22 +9,22 @@
 # not a required check.
 #
 # Invariants encoded here:
-#   PA-3:  cancel-in-progress only on PR path.
-#   PA-5:  no `secrets:` in any job; pr-image-smoke uses isolated cache scope.
-#   PA-7:  ubuntu-24.04 pin (no ubuntu-latest).
-#   PA-13: workflow-pins fails on empty checksum values.
-#   PA-23: explicit, default-deny permissions at workflow level.
-#   PA-24: all third-party actions pinned by 40-char commit SHA.
-#   PA-33: 5-min PR critical-path budget.
-#   PA-34: ci.yml and ci-docs.yml MUST mirror the same required-check job
-#          names (backend-test, backend-lint, frontend, backend-lockfile,
-#          workflow-pins). Drift fails workflow-pins immediately. Motivation:
-#          the v1.0.0 ship surfaced that docs-only PRs cannot satisfy
-#          branch protection when only ci.yml exists with `paths-ignore`.
-#   PB-1:  --require-hashes is the only pip install mode for runtime+dev.
-#   PB-7:  backend-lockfile fails on drift between pyproject.toml and lockfiles.
-#   L5 sec: `pip install -e .` uses --no-build-isolation so hatchling
-#           comes from the hash-pinned lockfile, never PyPI directly.
+# - cancel-in-progress only on PR path.
+# - no `secrets:` in any job; pr-image-smoke uses isolated cache scope.
+# - ubuntu-24.04 pin (no ubuntu-latest).
+# - workflow-pins fails on empty checksum values.
+# - explicit, default-deny permissions at workflow level.
+# - all third-party actions pinned by 40-char commit SHA.
+# - 5-min PR critical-path budget.
+# - ci.yml and ci-docs.yml MUST mirror the same required-check job
+#   names (backend-test, backend-lint, frontend, backend-lockfile,
+#   workflow-pins). Drift fails workflow-pins immediately. Motivation:
+#   the v1.0.0 ship surfaced that docs-only PRs cannot satisfy
+#   branch protection when only ci.yml exists with `paths-ignore`.
+# - --require-hashes is the only pip install mode for runtime+dev.
+# - backend-lockfile fails on drift between pyproject.toml and lockfiles.
+# - `pip install -e .` uses --no-build-isolation so hatchling comes from
+#   the hash-pinned lockfile, never PyPI directly.
 
 name: ci
 
@@ -68,8 +68,7 @@ jobs:
     # hash-pinned lockfile) can never paper over a missing dep that's
     # been added to pyproject.toml without a corresponding lockfile
     # regen. backend-lockfile fails-fast on drift; running it first
-    # closes the parallel-jobs race window flagged in the Phase 11
-    # final security review.
+    # closes a parallel-jobs race window.
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
@@ -86,8 +85,8 @@ jobs:
             pip-${{ runner.os }}-
 
       - name: Install hash-pinned runtime + dev dependencies
-        # PB-1, PB-17: --require-hashes only.
-        # L5 sec: --no-build-isolation so hatchling (PEP 517 backend) comes
+        # --require-hashes only.
+        # --no-build-isolation so hatchling (PEP 517 backend) comes
         #         from the hash-pinned lockfile, never network-resolved.
         run: |
           set -euo pipefail
@@ -160,14 +159,14 @@ jobs:
       - run: npm ci --no-audit --no-fund
 
       - name: npm audit (high+ only, informational)
-        # Load-bearing signature check (PB-15) is in the Dockerfile's
+        # Load-bearing signature check is in the Dockerfile's
         # frontend-builder stage. This `npm audit` is a CVE-feed signal
         # at PR time and is intentionally non-blocking on transient
         # registry blips.
         run: npm audit --audit-level=high || true
 
-      # Diagnostic for the cross-OS path-alias divergence (Phase 11
-      # first-push fallout). Captures (1) what TS thinks the resolved
+      # Diagnostic for the cross-OS path-alias divergence (seen on the
+      # first push). Captures (1) what TS thinks the resolved
       # tsconfig.app.json is, and (2) how it resolves @/lib/api — the
       # first import that fails with TS2307 in Docker. If `paths` is
       # missing from showConfig or the trace doesn't show paths matching,
@@ -181,7 +180,7 @@ jobs:
       - run: npm run build
 
   # ---------------------------------------------------------------------------
-  # backend-lockfile — PB-7: fail on drift between pyproject.toml and the
+  # backend-lockfile — fail on drift between pyproject.toml and the
   # committed hash lockfiles. uv version pinned to match
   # scripts/regenerate-lockfile.sh.
   # Wall-clock target: ≤ 30 s.
@@ -234,10 +233,10 @@ jobs:
               -r docker/requirements.hashes.lock
 
   # ---------------------------------------------------------------------------
-  # workflow-pins — PA-24 / PB-6: every `uses:` line in .github/workflows/*.yml
+  # workflow-pins — every `uses:` line in .github/workflows/*.yml
   # pinned by 40-char commit SHA; no `ubuntu-latest` runners.
-  # PA-13: validate .github/checksums.env via scripts/load-checksums.sh
-  #        (H3 sec — safe parser, NOT shell-source).
+  # validate .github/checksums.env via scripts/load-checksums.sh
+  #        (safe parser, NOT shell-source).
   # Wall-clock target: ≤ 10 s.
   # ---------------------------------------------------------------------------
   workflow-pins:
@@ -268,7 +267,7 @@ jobs:
               exit 1
           fi
 
-      - name: PA-34 — required-check name parity between ci.yml and ci-docs.yml
+      - name: required-check name parity between ci.yml and ci-docs.yml
         # Branch protection on `main` requires a fixed set of status checks
         # whose names must match jobs in BOTH workflow files. ci.yml runs
         # the real work on code paths; ci-docs.yml emits no-op successes
@@ -291,7 +290,7 @@ jobs:
         # Adding a non-required informational job to ci.yml: extend
         # INFO_ONLY_JOBS below. The branch protection rule itself (third
         # leg) remains a human concern — drift between branch protection
-        # and the workflow files is NOT auto-detected. See PA-30 docs
+        # and the workflow files is NOT auto-detected. See the docs
         # (docs/ops/branch-protection.md) for the authoritative list.
         run: |
           set -euo pipefail
@@ -318,7 +317,7 @@ jobs:
           docs_names=$(extract_job_names .github/workflows/ci-docs.yml)
 
           if [ "${ci_names}" != "${docs_names}" ]; then
-              echo "::error::PA-34: required-check job-name sets differ between ci.yml and ci-docs.yml"
+              echo "::error::required-check job-name sets differ between ci.yml and ci-docs.yml"
               echo "::error::ci.yml required-check names (excluding INFO_ONLY_JOBS):"
               echo "${ci_names}" | sed 's/^/::error::  /'
               echo "::error::ci-docs.yml job names:"
@@ -330,19 +329,19 @@ jobs:
           fi
 
       - name: Validate .github/checksums.env (safe parser)
-        # H3 sec — uses the validated-parse helper that rejects malformed
-        # values (shell-metachar smuggling defense). PA-13: every field
+        # uses the validated-parse helper that rejects malformed
+        # values (shell-metachar smuggling defense). every field
         # must be populated.
         run: scripts/load-checksums.sh >/dev/null
 
   # ---------------------------------------------------------------------------
   # pr-image-smoke (INFORMATIONAL — not a required status check).
   # Builds the Dockerfile on amd64, loads into the local engine (no push),
-  # runs the 8-check build-time smoke battery (PA-27 H1..H8).
+  # runs the 8-check build-time smoke battery (H1..H8).
   # Wall-clock target: ≤ 10 min. Skipped on docs-only changes.
   #
-  # PA-5: no `secrets:`, no `packages:write` — fork-PR safe.
-  # C2 code-reviewer: distinct `pr-smoke-amd64` cache scope — PR runs MUST
+  # no `secrets:`, no `packages:write` — fork-PR safe.
+  # The distinct `pr-smoke-amd64` cache scope is deliberate: PR runs MUST
   # NOT poison the production `amd64` GHA cache scope read by build-image.yml.
   # ---------------------------------------------------------------------------
   pr-image-smoke:
@@ -387,9 +386,9 @@ jobs:
           set -euo pipefail
 
           # H1 — image size ≤ 720 MB
-          # Phase 10's 420 MB target was speculation never validated by a
-          # real Docker build (the design memo noted "Docker not installed
-          # on dev host"). First real measurement (Phase 11 round-6 push)
+          # An earlier 420 MB target was speculation never validated by a
+          # real Docker build. The first real measurement
+          # on dev host"). First real measurement
           # was 669 MB on amd64. ffmpeg accounts for ~150-200 MB of that
           # and is mandatory for RTMP relay. 720 MB gives the build
           # ~50 MB of headroom while still catching obvious bloat (e.g.,
@@ -402,7 +401,7 @@ jobs:
               exit 1
           fi
 
-          # H2 — CAP_NET_BIND_SERVICE on nginx (Phase 10 reviewer L3)
+          # H2 — CAP_NET_BIND_SERVICE on nginx
           docker run --rm --entrypoint='' "$IMAGE_REF" \
               getcap /usr/sbin/nginx | grep -q cap_net_bind_service \
               || { echo "::error::H2: nginx missing CAP_NET_BIND_SERVICE"; exit 1; }
@@ -415,14 +414,14 @@ jobs:
           docker run --rm --entrypoint='' "$IMAGE_REF" \
               /opt/venv/bin/python -c "import app.main"
 
-          # H5 — no pycache bloat (Phase 10 I-B4)
+          # H5 — no pycache bloat
           if docker run --rm --entrypoint='' "$IMAGE_REF" \
               sh -c 'find /opt/venv -name __pycache__ -type d -print -quit' | grep -q .; then
               echo "::error::H5: pycache directories present in /opt/venv"
               exit 1
           fi
 
-          # H6 — load-bearing uid 10001 (Phase 10 I-F1)
+          # H6 — load-bearing uid 10001
           docker run --rm --entrypoint='' "$IMAGE_REF" id restream \
               | grep -q 'uid=10001' \
               || { echo "::error::H6: restream user does not have uid=10001"; exit 1; }

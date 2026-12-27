@@ -448,6 +448,6 @@ class TestNeedsRehashFlag:
         )
         outcome = await svc.login(username="admin", password=ADMIN_PASSWORD, ip="127.0.0.1")
         assert outcome.needs_rehash is True
-        # `hash_password` was NOT called inline — Phase 6 will schedule
-        # the rehash via BackgroundTasks (sec review #4).
+        # `hash_password` was NOT called inline — the API schedules
+        # the rehash via BackgroundTasks.
         assert called_hash_password is False

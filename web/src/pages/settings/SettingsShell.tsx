@@ -11,7 +11,7 @@ interface StatusAnnouncerCtx {
 
 /**
  * Page-scoped status announcer. One `aria-live="polite"` region per
- * `<SettingsShell>` mount (phase-9-design-memo §Q.1). Falls back to a
+ * `<SettingsShell>` mount. Falls back to a
  * no-op when the shell isn't mounted (test scaffolding).
  */
 export function useSettingsStatusAnnouncer(): StatusAnnouncerCtx {

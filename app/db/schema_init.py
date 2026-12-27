@@ -7,7 +7,7 @@ Per ADR-0007:
   seed the singleton settings row and the admin user row.
 - On a matching version (user_version == SCHEMA_VERSION): no-op.
 - On a mismatched version: refuse to start with a clear error pointing
-  to the export/reimport procedure (Rule №2: no auto-migration).
+  to `docs/ops/upgrade.md` (there is no auto-migration).
 - After version reconciliation, scan `sessions_history` for rows with
   `ended_at IS NULL` (control-plane crashed mid-stream) and patch them
   with `end_reason = 'control_plane_crash'`, recording an audit event.
@@ -62,9 +62,9 @@ if TYPE_CHECKING:  # pragma: no cover
 SCHEMA_VERSION: Final[int] = 2
 """Compiled-in schema-shape version. Bump on any change to `schema.sql`.
 
-Per Rule №2 there is no Alembic / migrations chain. A bumped version
+There is no Alembic / migrations chain. A bumped version
 causes the boot to refuse to start with a message pointing the
-operator at the export → reimport procedure.
+operator at `docs/ops/upgrade.md`.
 
 Version history:
 - 1 (pre-v1.0.0): initial schema with nullable `users.password_hash`.
@@ -92,9 +92,10 @@ PasswordSource = Literal["env", "autogen", "reset"]
 class SchemaVersionMismatchError(RuntimeError):
     """Raised when the on-disk schema version disagrees with the binary.
 
-    Per ADR-0007 the resolution is operator-driven (export + reimport),
-    not an in-process migration. The exception message names the
-    procedure so the operator sees it in the logs without spelunking.
+    Per ADR-0007 the resolution is operator-driven (start from an empty
+    data directory, see `docs/ops/upgrade.md`), not an in-process
+    migration. The exception message names the document so the operator
+    sees it in the logs without spelunking.
     """
 
     def __init__(self, *, on_disk: int, expected: int) -> None:
@@ -102,7 +103,7 @@ class SchemaVersionMismatchError(RuntimeError):
         self.expected = expected
         super().__init__(
             f"DB schema version mismatch: on-disk={on_disk}, expected={expected}. "
-            f"Restream_Plus does not auto-migrate (ADR-0007, Rule №2). "
+            f"Restream_Plus does not auto-migrate (ADR-0007). "
             f"To upgrade, export with the old image, start the new image "
             f"against an empty data dir, then reimport. See docs/ops/upgrade.md."
         )

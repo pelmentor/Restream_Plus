@@ -15,7 +15,7 @@ export interface DestructiveConfirmProps {
 
 /**
  * Inline popconfirm — Radix Popover anchored to the trigger.
- * Design-system §6.13 (popconfirm flavor) + phase-9-design-memo §D3.a.
+ * Design-system §6.13 (popconfirm flavor).
  *
  * Outside-click, Escape, or 8 s inactivity → close. Focus returns to
  * the trigger.

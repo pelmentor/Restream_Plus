@@ -1,6 +1,6 @@
 """Target aggregate + WorkerSet + TargetUiState.
 
-Phase 4 design memo Q4-Q5: `Target` is mutable only through
+`Target` is mutable only through
 `ingest_snapshot`; everything else is set at construction. `ui_state()`
 is computed from the current snapshots via an explicit precedence ladder
 in `compute_ui_state` so the precedence reads top-to-bottom as the spec.
@@ -121,7 +121,7 @@ def compute_ui_state(t: Target) -> TargetUiState:
 def _credentials_satisfied(t: Target) -> bool:
     """A target is misconfigured iff it lacks an active credential.
 
-    Phase 4 conservative rule: every type — VK included — requires
+    Conservative rule: every type — VK included — requires
     `has_active_credential=True` to clear this gate. VK collects its
     per-session key on the Dashboard before START; until that paste
     persists a row, the tile sits in DISABLED_MISCONFIGURED.

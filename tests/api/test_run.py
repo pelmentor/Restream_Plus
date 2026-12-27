@@ -21,7 +21,7 @@ async def test_state_endpoint_returns_offline_initially(
     assert body["targets"] == []
     assert "heartbeat_age_seconds" in body
     assert body["dropped_total"] == 0
-    # Phase 8 §A: None until the supervisor has ever transitioned.
+    # None until the supervisor has ever transitioned.
     assert body["run_state_changed_at"] is None
 
 

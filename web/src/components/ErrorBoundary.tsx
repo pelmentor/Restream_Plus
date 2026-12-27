@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from "react";
 
 /**
- * Per phase-8-design-memo §N + Q12 (Software Architect): in-house ~30
+ * In-house ~30
  * line boundary used at TargetDetails body level + Sparkline
  * specifically. Not a Dashboard-route-level boundary — a corrupted
  * cache should hard-fail visibly in dev.

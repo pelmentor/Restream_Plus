@@ -1,4 +1,4 @@
-"""Security router (Phase 9).
+"""Security router.
 
 Houses three families of endpoints under the `/api/security` and
 `/api/about` prefixes:
@@ -11,11 +11,10 @@ Houses three families of endpoints under the `/api/security` and
 
 `/api/security/tokens` lives in its own router (`api_tokens_api.py`)
 because it predates this one; the two share the `/api/security`
-namespace cleanly. The decision to consolidate them is a Phase 10+
-concern — Rule №2 says don't carry the rename now.
+namespace cleanly.
 
-Rotate-passphrase is the meaty endpoint. See `docs/architecture/
-phase-9-design-memo.md` §I.3 for the locked design. The summary:
+Rotate-passphrase is the meaty endpoint. The design
+in summary:
 
   1. Reprompt grant consumed.
   2. RunState gate (refuse during a live broadcast).
@@ -102,7 +101,7 @@ path takes the same time as the full re-wrap path.
 Argon2id at 128 MiB / 3 / 2 is ~500-800 ms; the floor pads to 1.0 s so
 an attacker probing the old passphrase via timing cannot distinguish
 'verify failed at step 5 in ~200 ms' from 'verify succeeded; full rewrap
-in ~700 ms'. Per phase-9-design-memo §I.3 step 13."""
+in ~700 ms'."""
 
 SESSION_FINGERPRINT_HEX_CHARS: Final[int] = 16
 """SHA-256 hex prefix length used as `id_fingerprint` for HTTP sessions.
@@ -137,7 +136,7 @@ async def rotate_passphrase(
 
     The body's `old_passphrase` is the master passphrase (ADR-0006);
     the reprompt grant proves the admin password (ADR-0005). Two
-    knowledge proofs — see phase-9-design-memo §F.1.
+    knowledge proofs.
 
     Atomicity: credential re-wrap + session delete + api_token delete
     all live in ONE SQLite transaction. The salt-file rename happens
@@ -171,7 +170,7 @@ async def rotate_passphrase(
         # values; not a security boundary (a malicious caller could just
         # add a character and revert). 422 keeps form-field error mapping
         # consistent on the client. Constant-time comparison on the
-        # unwrapped values (reviewer H-1 follow-up): `SecretStr.__eq__`
+        # unwrapped values: `SecretStr.__eq__`
         # is constant-time but the explicit call makes the intent legible.
         #
         # NOTE: must use `HTTP_422_UNPROCESSABLE_CONTENT` (RFC 9110 name)
@@ -179,7 +178,7 @@ async def rotate_passphrase(
         # 0.49+ raises DeprecationWarning on attribute-access of the
         # legacy name; the test suite's `filterwarnings = ["error", ...]`
         # turns that warning into an exception, which surfaces as a 500
-        # to the client (Phase 11 round-23 backend-test fallout). 401 /
+        # to the client (a backend test caught it). 401 /
         # 403 / 409 weren't renamed so the OTHER raise sites are unaffected.
         if _stdlib_secrets.compare_digest(
             body.old_passphrase.get_secret_value().encode("utf-8"),
@@ -438,8 +437,7 @@ async def get_about(
     request: Request,
 ) -> AboutView:
     """Version + build SHA + lifespan-captured `started_at` + uptime +
-    the 5 most-recent `app_started` audit events (Phase 9; phase-9-
-    design-memo §I.6).
+    the 5 most-recent `app_started` audit events.
 
     No reprompt — informational only.
     """

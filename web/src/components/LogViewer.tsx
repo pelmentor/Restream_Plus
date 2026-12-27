@@ -17,7 +17,7 @@ export interface LogViewerProps {
  * Design-system §6.12. Mono, virtualized-less (cap at 200 visible lines)
  * with auto-scroll + Pause-tail toggle.
  *
- * Per phase-8-design-memo §N: 20-row max-height inside the slide-out
+ * 20-row max-height inside the slide-out
  * (max-h-[450px]). Caller can override with `maxHeightClass`.
  */
 export function LogViewer({

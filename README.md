@@ -20,7 +20,7 @@ docker run -d \
   -v restream-data:/data \
   --stop-timeout 30 \
   -e RESTREAM_MASTER_PASSPHRASE='change-me-to-something-long-and-random' \
-  ghcr.io/pelmentor/restream-plus:v1.1.2
+  ghcr.io/pelmentor/restream-plus:v1.1.3
 ```
 
 Notes on the flags:
@@ -47,7 +47,7 @@ Notes on the flags:
   TLS in front (Caddy / nginx / Traefik with a real cert) leave
   this on the default. v1.0.0 – v1.1.1 hardcoded `true`; v1.1.2
   added this knob.
-- Pin `:v1.1.2` (immutable). `:latest` and `:v1` float to subsequent
+- Pin `:v1.1.3` (immutable). `:latest` and `:v1` float to subsequent
   releases; use only if you actively want to track those.
 
 ### Option 2 — Docker Compose (recommended for hosts you'll touch twice)
@@ -58,7 +58,8 @@ and the passphrase:
 
 ```bash
 curl -O https://raw.githubusercontent.com/pelmentor/Restream_Plus/main/docs/ops/compose.yaml
-# Edit compose.yaml: set image tag (:v1.1.2) and adjust the env-file path.
+# Edit compose.yaml: set image tag (:v1.1.3) and adjust the env-file path.
+sudo mkdir -p /etc/restream
 echo "RESTREAM_MASTER_PASSPHRASE=$(openssl rand -hex 32)" | sudo tee /etc/restream/env > /dev/null
 sudo chmod 600 /etc/restream/env
 docker compose up -d
@@ -73,7 +74,7 @@ Confirms the image came from this repo's `release.yml`:
 cosign verify \
   --certificate-identity-regexp '^https://github\.com/pelmentor/Restream_Plus/\.github/workflows/release\.yml@refs/tags/v[0-9.]+$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  ghcr.io/pelmentor/restream-plus:v1.1.2
+  ghcr.io/pelmentor/restream-plus:v1.1.3
 ```
 
 Requires `cosign` 2.2+.
@@ -97,8 +98,8 @@ Requires `cosign` 2.2+.
 ### Upgrading from a prior version
 
 In-place pull + restart works for any non-schema-bump release (v1.1.0
-is one). Full procedure including the export → reimport flow for
-schema bumps: [docs/ops/upgrade.md](docs/ops/upgrade.md).
+is one). What to do when a release changes the database version:
+[docs/ops/upgrade.md](docs/ops/upgrade.md).
 
 ## Why this exists
 
@@ -128,33 +129,14 @@ Full details: [docs/architecture/system-overview.md](docs/architecture/system-ov
 - [Design system](docs/ui/design-system.md) — tokens, components, theming.
 - [Deployment](docs/ops/deployment.md) — production deployment guide.
 
-## Project rules
-
-This codebase is built under two non-negotiable rules:
-
-1. **No quick-and-dirty fixes.** Crutchless solutions only, even if it
-   takes weeks. Workarounds get refused.
-2. **No migration baggage.** Greenfield design. No back-compat shims.
-
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
 
 ## Status
 
-**v1.1.2 — current release.** Image at
-`ghcr.io/pelmentor/restream-plus:v1.1.2`, cosign-keyless-signed,
-multi-arch (amd64 + arm64), pulled from GitHub Container Registry.
-v1.0.0 shipped 2026-05-17 with all 12 planned phases of
-`docs/CODE_PLAN.md` complete; v1.1.0 (2026-05-18) added the live
-dashboard stats feature (per-target bitrate + drops, host CPU%,
-ingest, sparklines); v1.1.1 (2026-05-18) added the missing SPA
-static-file mount (web panel was unreachable in a browser on v1.0.0
-+ v1.1.0); v1.1.2 (2026-05-18) added `RESTREAM_COOKIE_SECURE` for
-plain-HTTP deployments and fixed the login form placeholder.
-**Pull `:v1.1.2` or `:latest`, NOT `:v1.0.0` / `:v1.1.0` / `:v1.1.1`.**
-Release notes for each version live under
-[docs/releases/](docs/releases/). For the full post-ship chronology
-including the three v1.0.0 stillborn-and-recut iterations that
-surfaced latent `release.yml` drift, see
-[docs/SESSION_HANDOFF.md](docs/SESSION_HANDOFF.md).
+**v1.1.3 is the current release.** The image is multi-arch (amd64 + arm64),
+cosign-keyless-signed, and published to GitHub Container Registry as
+`ghcr.io/pelmentor/restream-plus:v1.1.3`. Do not use `:v1.0.0` or `:v1.1.0`:
+their web panel cannot be opened in a browser. Release notes for each version
+are under [docs/releases/](docs/releases/).

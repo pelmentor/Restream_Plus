@@ -163,7 +163,7 @@ class AuditLogRepository:
         self, session: AsyncSession, *, limit: int = 5
     ) -> tuple[datetime, ...]:
         """Return the `at` timestamps of the N most-recent `app_started`
-        audit events, newest first (Phase 9 GET /api/about.last_reboots).
+        audit events, newest first (GET /api/about.last_reboots).
 
         The current boot is one of them — the lifespan startup emits an
         `app_started` event so `last_reboots[0]` equals

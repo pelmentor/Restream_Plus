@@ -1,6 +1,6 @@
 # Platform reference — RTMP/RTMPS ingest endpoints
 
-Verified by a research subagent against OBS Studio's canonical
+Verified against OBS Studio's canonical
 `services.json` and each platform's official documentation as of
 **May 2026**. Quarterly re-verification is part of the maintenance
 checklist ([`docs/ops/maintenance.md`](../ops/maintenance.md)) and is
@@ -24,10 +24,8 @@ appliance).
 | Constraints   | H.264 only, ≤ 6000 kbps video, ≤ 320 kbps audio, 2 s keyframe interval        |
 | Source        | OBS Studio rtmp-services repo, `services.json`                                 |
 
-**UI affordance:** "Auto" is the default; users can pick a regional
-ingest from a dropdown populated from a pinned OBS services.json
-snapshot (the snapshot lives at `app/services/twitch_ingests.json`,
-refreshable via CLI but stable per image build).
+**UI affordance:** the default is `rtmp://live.twitch.tv/app`. For a
+regional ingest, choose "Custom URL" and enter it by hand.
 
 ## YouTube Live
 
@@ -115,7 +113,7 @@ the final arbiter.
 
 ## Source quality note
 
-The research subagent flagged that Kick's help center returns 403 to
+Note that Kick's help center returns 403 to
 non-browser clients. The URL above is from search-engine-cached text
 of an official help article; before each release we **manually
 spot-check the Kick URL in a real browser** as part of the release

@@ -86,20 +86,19 @@ supervisor in-process). No Redis. No Postgres (see ADR-0006).
 
 ## Open questions / revisit triggers
 
-- **Resolved 2026-05-16 (Phase 5 design memo):** subprocess primitive
+- **Resolved 2026-05-16:** subprocess primitive
   is **stdlib `asyncio.create_subprocess_exec`**, not `anyio.open_process`.
   Reasoning: the wrapping `asyncio.TaskGroup` provides the structured
   cancellation that anyio would otherwise add, and stdlib means one
   less abstraction to type-check / one less place a future maintainer
   has to look. anyio is still pulled transitively (Starlette uses it,
-  and Phase 5's `Worker.events()` channel uses
+  and the `Worker.events()` channel uses
   `anyio.create_memory_object_stream` for its bounded send/receive
   semantics) — but the subprocess spawn is plain stdlib. The fallback
   named in the prior text (swap `FFmpegWorker.start()` to
   `anyio.open_process`) is preserved as a **revisit trigger**: if a
   concrete ffmpeg-monitoring corner case appears in integration
-  testing (Phase 12 or later), the swap stays local thanks to the
-  `ProcessSpawner` Protocol introduced in `app/fanout/process.py`
-  (Phase 5).
+  testing, the swap stays local thanks to the
+  `ProcessSpawner` Protocol introduced in `app/fanout/process.py`.
 - If we ever need to scale beyond one node, the choice of SQLite
   (ADR-0007) will bind before this ADR does.

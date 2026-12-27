@@ -3,7 +3,7 @@
 `FFMPEG_BASE_ARGS` is the locked, server-computed flag set used for
 EVERY target type. Per-type overrides live in `FFMPEG_BASE_ARGS_BY_TYPE`
 (empty in v1 — every platform accepts `-c copy -f flv`); a future need
-slots in here, never in user-facing config (F# SA-E.locked-args).
+slots in here, never in user-facing config.
 
 `build_argv(spec)` composes the final argv. The output URL goes last
 so a future flag insertion cannot accidentally end up positional after

@@ -1,7 +1,5 @@
 """Health endpoints: /livez, /readyz, /healthz.
 
-Per Phase 6 design memo §Q12:
-
   /livez   → always 200 with `{"status":"alive"}` if the process is up.
              No check is made; "the process is responding" IS the check.
 
@@ -19,8 +17,8 @@ Per Phase 6 design memo §Q12:
              tooling often probes `/healthz`; we serve both names.
 
 ADR-0011 details the contract. The write-canary against a
-`health_probe` row is intentionally NOT implemented — design memo
-defers it as over-engineering for v1; SQLite WAL writes are sub-ms
+`health_probe` row is intentionally NOT implemented — it was
+deferred as over-engineering for v1; SQLite WAL writes are sub-ms
 and a separate write probe doubles DB ops per readiness poll.
 """
 
@@ -95,8 +93,8 @@ async def readyz(
         detail={"state": km_state},
     )
 
-    # 5. nginx-rtmp (configurable; default off in dev — Phase 10 flips
-    # the default when the s6 bundle ships).
+    # 5. nginx-rtmp (configurable; default off in dev — the container
+    # turns it on).
     if settings.healthz_check_nginx:
         nginx_check = await _check_nginx_rtmp()
         checks["nginx_rtmp"] = nginx_check
@@ -143,11 +141,11 @@ async def _check_db(session: SessionDep) -> CheckResult:
 
 
 async def _check_nginx_rtmp() -> CheckResult:
-    """TCP-connect to 127.0.0.1:1935. Phase 10 (s6 bundle) flips
-    `settings.healthz_check_nginx=True` by default; until then this
+    """TCP-connect to 127.0.0.1:1935. The s6 container sets
+    `settings.healthz_check_nginx=True`; in development this
     probe is opt-in so dev runs (no nginx sibling) don't flap.
 
-    Code review H-2: use `get_running_loop()` — `get_event_loop()`
+    Use `get_running_loop()` — `get_event_loop()`
     is deprecated in async contexts on Python 3.10+ and will raise
     when no loop is current."""
     try:

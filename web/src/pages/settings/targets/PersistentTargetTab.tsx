@@ -267,7 +267,7 @@ function StreamKeySection({ target }: { readonly target: TargetT }): ReactNode {
     return () => clearInterval(id);
   }, [revealed]);
 
-  // Reviewer M-5: clear the plaintext on unmount so the React fiber
+  // clear the plaintext on unmount so the React fiber
   // doesn't carry the live key string into post-unmount heap residency.
   useEffect(() => {
     return () => {

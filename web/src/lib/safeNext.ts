@@ -6,7 +6,7 @@
  * characters from a small allowlist. Anything else returns null and
  * the caller falls back to `/`.
  *
- * Habits matter even for a single-tenant appliance — phase-7-design-memo §B.
+ * Habits matter even for a single-tenant appliance.
  */
 
 // Allowlist: alnum, `_`, `-`, `.`, `/`, `~`, `%`, `?`, `&`, `=`, `#`,

@@ -1,8 +1,6 @@
 """Backend auth — sessions, API tokens, rate limiting, reprompts.
 
-Phase 3 per `docs/CODE_PLAN.md`. The shape of this package was
-established by the Backend Architect agent ideation that preceded
-the coding (Rule No.3); the load-bearing decision is `KeyMaterial`,
+Authentication. The load-bearing decision is `KeyMaterial`,
 the process-wide service that owns the derived encryption keys and
 defines when authenticated requests can succeed.
 

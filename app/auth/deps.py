@@ -23,9 +23,9 @@ The dependency contract:
   `Depends(require_reprompt_grant(scope))` →
        parametrised dep factory; consumes a single-use grant or 403.
 
-The FastAPI app (`app/main.py`, Phase 6) is responsible for
+The FastAPI app (`app/main.py`) is responsible for
 constructing the `AuthState` in `lifespan` and attaching it to
-`app.state.auth`. Until Phase 6 lands, these deps are unit-tested
+`app.state.auth`. These deps are unit-tested
 against a minimal FastAPI test app at `tests/auth/test_deps.py`.
 """
 
@@ -99,7 +99,7 @@ class AuthState:
     """Lifespan-built singleton bundle, attached to `app.state.auth`.
 
     Each field is a long-lived object whose lifecycle is owned by the
-    FastAPI `lifespan` context manager (Phase 6):
+    FastAPI `lifespan` context manager:
 
       - `key_material`         — derives once at boot (env mode) or on
                                  /api/unlock (paste mode); lives the
@@ -112,7 +112,7 @@ class AuthState:
                                  attempts (3/IP/15min per ADR-0010).
                                  Kept distinct from `rate_limiter` so
                                  unlock probing does not lock out future
-                                 logins (Phase 6 design memo §Q5).
+                                 logins.
       - `reprompts`            — single shared in-memory grant store.
       - `trusted_proxies`      — frozen tuple from settings.
     """
@@ -124,7 +124,7 @@ class AuthState:
     reprompts: RepromptStore
     trusted_proxies: Sequence[IpNetwork]
     rotation_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    """Phase 9: process-wide lock held by the rotate-passphrase handler.
+    """Process-wide lock held by the rotate-passphrase handler.
     The supervisor's `start_run` consults `rotation_lock.locked()` and
     raises `RUN_ACTIVE` if held — prevents a concurrent START from
     spawning workers that hold OLD `DerivedKeys` while the rotation
@@ -224,8 +224,7 @@ def get_session_service(
     The `state.rate_limiter` is the process-wide singleton, NOT a
     per-request limiter. Embedding it here makes ADR-0005's
     brute-force defence a structural property of every login —
-    `SessionAuthService` cannot be constructed without one (Phase 3
-    security review CRIT).
+    `SessionAuthService` cannot be constructed without one.
     """
     return SessionAuthService(
         users=UsersRepository(session),
@@ -321,12 +320,12 @@ async def get_current_user_via_bearer(
     cookie posture above doesn't apply here.
 
     Loads the owner via `token_dto.user_id` (the `api_tokens.user_id`
-    FK closed the Phase-3 deferred gap of hardcoding "admin"); a token
+    FK replaced hardcoding "admin"); a token
     whose user row has been deleted resolves to None (fail-closed),
     even though the ON DELETE CASCADE makes that state unreachable
     via the normal API surface.
 
-    Implementation note (Phase 3 code review #1): the `session`
+    Implementation note: the `session`
     parameter and the `api_token_service`'s internal session are the
     SAME `AsyncSession` instance, thanks to FastAPI's dependency
     deduplication — `SessionDep` is the same `Annotated[...,
@@ -403,7 +402,7 @@ def require_reprompt_grant(
         state: AuthStateDep,
         x_reprompt_grant: Annotated[str | None, Header(alias="X-Reprompt-Grant")] = None,
     ) -> None:
-        # `async def` (not `def`) per Phase 3 code review #3: FastAPI
+        # `async def` (not `def`): FastAPI
         # runs sync deps in a thread pool, which would contradict the
         # documented single-event-loop concurrency model of
         # `RepromptStore` (`app/auth/reprompts.py` module docstring).

@@ -1,7 +1,7 @@
-"""Phase 6 FastAPI dependency helpers — supervisor / bus / settings.
+"""FastAPI dependency helpers — supervisor / bus / settings.
 
 `app/auth/deps.py` covers the auth surface. This module covers the
-Phase 6 additions: the Supervisor, the EventBus, and the AppSettings
+It adds: the Supervisor, the EventBus, and the AppSettings
 attached to `app.state` by the lifespan in `app/main.py`. Kept
 distinct from the auth deps so the import graph stays acyclic — auth
 deps stand alone for the auth tests, and these are only pulled in by

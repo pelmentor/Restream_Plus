@@ -31,7 +31,7 @@ def build_settings(tmp_path: Path, **overrides: object) -> AppSettings:
     base: dict[str, object] = {
         "passphrase_source": "paste",
         "data_dir": tmp_path,
-        # Phase 10 §Q1 / I-Q1: production default flipped to True; this
+        # Production default flipped to True; this
         # suite does not run nginx — opt out to match the contract.
         "healthz_check_nginx": False,
     }

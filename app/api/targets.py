@@ -343,7 +343,7 @@ async def set_credential(
 
 
 # ----------------------------------------------------------------------
-# POST /api/targets/{target_id}/reveal-credential — reprompt-protected (Phase 9)
+# POST /api/targets/{target_id}/reveal-credential — reprompt-protected
 # ----------------------------------------------------------------------
 
 
@@ -360,7 +360,7 @@ async def reveal_credential(
     x_reprompt_grant: Annotated[str | None, Header(alias="X-Reprompt-Grant")] = None,
 ) -> RevealCredentialResponse:
     """AEAD-decrypt and return the stored stream key after a fresh
-    AuthReprompt grant (Phase 9; phase-9-design-memo §I.1).
+    AuthReprompt grant.
 
     A VK target between sessions has no credential row — that returns
     404 `CREDENTIAL_NOT_FOUND` with no special-case error (the Settings
@@ -435,7 +435,7 @@ async def clear_credential(
     supervisor: SupervisorDep,
     x_reprompt_grant: Annotated[str | None, Header(alias="X-Reprompt-Grant")] = None,
 ) -> Response:
-    # Reprompt-protected (security review H-3): clearing a credential
+    # Reprompt-protected: clearing a credential
     # silently drops all live streams to this target. A stolen-cookie
     # attacker without this gate can knock targets offline at will.
     if not x_reprompt_grant:

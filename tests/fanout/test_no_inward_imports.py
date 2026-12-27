@@ -1,10 +1,10 @@
 """Mirror of `tests/domain/test_no_outward_imports.py` for `app.fanout`.
 
-The fanout layer (Phase 5) sits between domain (Phase 4) and the
-HTTP/WS API (Phase 6). It is allowed to import from domain,
+The fanout layer sits between domain and the
+HTTP/WS API. It is allowed to import from domain,
 repositories, crypto, auth, and logging_setup — those are below it in
 the dependency stack. It must NOT import from `app.api` (which doesn't
-exist yet but will in Phase 6) — that direction is reserved for the
+exist at this layer) — that direction is reserved for the
 HTTP layer to wire fanout in via lifespan + Depends.
 
 This test walks the AST of every `app/fanout/*.py` and rejects any

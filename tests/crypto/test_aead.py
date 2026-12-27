@@ -1,6 +1,6 @@
 """AES-256-GCM AEAD tests.
 
-Includes property-based tests to satisfy Phase 1 acceptance criteria:
+Includes property-based tests to check the property:
 "any plaintext + random salt + random nonce → ciphertext that decrypts to
 the same plaintext, and tampering with any byte fails AEAD."
 """
@@ -164,7 +164,7 @@ class TestCrossRecordIsolation:
             decrypt(key, nonce, ct, build_credential_aad(salt_b))
 
 
-# --- Property-based tests (Phase 1 acceptance criterion) -----------------------
+# --- Property-based tests -----------------------
 
 
 # Hypothesis "function-scoped fixture" health-check would flag our @given+fixture

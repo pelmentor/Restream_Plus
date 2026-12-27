@@ -16,7 +16,7 @@ export interface OneTimeRevealBannerProps {
 }
 
 /**
- * Design-system §6.14 + phase-9-design-memo §D4. Yellow-tinted persistent
+ * Design-system §6.14. Yellow-tinted persistent
  * banner with embedded SecretField (entry, pre-revealed) + CopyToClipboard
  * + dismiss. Focus moves to the CopyToClipboard button on mount.
  */

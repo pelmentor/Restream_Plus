@@ -316,8 +316,7 @@ async def test_version_mismatch_refuses_to_start(tmp_path: Path) -> None:
         with pytest.raises(SchemaVersionMismatchError) as exc_info:
             await initialize_schema(engine, settings)
         msg = str(exc_info.value)
-        # The error must name the export+reimport procedure so an
-        # operator reading logs knows what to do.
+        # The error must tell an operator reading logs what to do.
         assert "export" in msg.lower()
         assert "reimport" in msg.lower() or "import" in msg.lower()
         assert "999" in msg

@@ -23,9 +23,8 @@ class TargetDTO(BaseModel):
     """Frozen view over a `targets` row.
 
     `settings_json` is parsed from TEXT into a dict at the DTO boundary
-    so callers see structured data, not a string. A future ADR may
-    promote the per-type config to a typed model; for now this is a
-    permissive `dict[str, Any]`.
+    so callers see structured data, not a string. The per-type
+    config is not a typed model; it is a permissive `dict[str, Any]`.
     """
 
     model_config = ConfigDict(frozen=True, from_attributes=True)

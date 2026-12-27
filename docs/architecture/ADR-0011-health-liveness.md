@@ -5,8 +5,7 @@ Accepted — 2026-05-15
 
 ## Context
 
-Software Architect review F# SA-E.health flagged the absence of a
-health-endpoint contract. Without one:
+The initial design had no health-endpoint contract. Without one:
 
 - Docker's `HEALTHCHECK` directive has nothing useful to call.
 - s6's service dependency model can't gate `control-plane` on

@@ -6,7 +6,7 @@ Distinct from *run* sessions (live-stream lifecycle) which live in
 the two.
 
 The `token_hash` column is the HMAC fingerprint of the cookie value
-per ADR-0005. Phase 3 (auth) is what produces the hash; this repo
+per ADR-0005. The auth layer is what produces the hash; this repo
 treats it as an opaque BLOB key.
 """
 
@@ -106,7 +106,7 @@ class HttpSessionsRepository:
     async def list_active_for_user(self, user_id: str, now: datetime) -> tuple[HttpSessionDTO, ...]:
         """Return every non-expired session for a user, newest-seen first.
 
-        Phase 9 GET /api/security/sessions. Filters at the SQL layer so
+        GET /api/security/sessions. Filters at the SQL layer so
         we don't carry expired rows into Python only to drop them.
         """
         if now.tzinfo is None:
@@ -119,7 +119,7 @@ class HttpSessionsRepository:
         return tuple(HttpSessionDTO.model_validate(row) for row in result.scalars().all())
 
     async def delete_all(self) -> int:
-        """Bulk-delete every session row (Phase 9 rotate-passphrase).
+        """Bulk-delete every session row (rotate-passphrase).
 
         Distinct from `delete_all_for_user` (which scopes to one user);
         rotate-passphrase invalidates EVERY session because the

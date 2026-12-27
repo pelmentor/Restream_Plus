@@ -4,7 +4,7 @@ The ingest key is masked in GET responses — only `last4` and
 `has_previous` metadata leak. The only place the plaintext is
 returned is the `POST /api/settings/rotate-ingest-key` endpoint, and
 even there it lands in a one-time response body (the UI surfaces it
-via the Phase 9 `OneTimeRevealBanner`).
+via the `OneTimeRevealBanner`).
 
 Per ADR-0003 the previous key remains accepted by the on_publish
 webhook until `grace_until`. The rotate endpoint sets the grace
@@ -156,7 +156,7 @@ async def rotate_ingest_key(
 
 
 # ----------------------------------------------------------------------
-# POST /api/settings/reveal-ingest-key — reprompt-protected (Phase 9)
+# POST /api/settings/reveal-ingest-key — reprompt-protected
 # ----------------------------------------------------------------------
 
 
@@ -172,9 +172,8 @@ async def reveal_ingest_key(
     Distinct from `rotate-ingest-key`: this endpoint does NOT mutate the
     key, only reveals it. The plaintext lives in
     `settings.ingest_key_current` (plaintext TEXT column — nginx-rtmp's
-    on_publish webhook needs it without the unlocked KEK per
-    phase-9-design-memo §I.2). The audit row carries `last4` only;
-    the plaintext is never logged.
+    on_publish webhook needs it without the unlocked KEK.
+    The audit row carries `last4` only; the plaintext is never logged.
     """
     if not x_reprompt_grant:
         raise http_exception(ErrorCode.REPROMPT_REQUIRED, status.HTTP_403_FORBIDDEN)

@@ -97,7 +97,7 @@ class AppSettings(BaseSettings):
     healthz_check_nginx: bool = True
     """Whether /readyz probes nginx-rtmp via TCP connect to 127.0.0.1:1935.
 
-    Default True for production (Phase 10 ships the s6 bundle that
+    Default True for production (the s6 bundle
     puts nginx in the same container — `/readyz` MUST surface nginx
     failures, otherwise reverse proxies route traffic to a server with
     no ingest). Dev runs without an nginx sibling must opt out via

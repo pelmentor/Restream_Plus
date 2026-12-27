@@ -30,7 +30,7 @@ export const UnlockResponse = z.object({
 });
 export type UnlockResponseT = z.infer<typeof UnlockResponse>;
 
-// ---------- Phase 9 — reprompt + change-password + rotate-passphrase ----------
+// ---------- Reprompt + change-password + rotate-passphrase ----------
 
 export const RepromptScope = z.enum([
   "reveal_stream_key",

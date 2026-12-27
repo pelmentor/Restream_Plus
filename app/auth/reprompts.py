@@ -9,7 +9,7 @@ consumes it (one-shot). The grant is bound to the user who proved
 the password AND to the scope the user proved it for — re-prompting
 to reveal a stream key does not authorise deleting a target.
 
-The Backend Architect memo (Phase 3 ideation) settled on in-memory
+Grants use in-memory
 storage with an asyncio cleanup task:
 
   - 60 seconds is short enough that a process-restart-during-window
@@ -71,12 +71,12 @@ class RepromptScope(StrEnum):
     DELETE_TARGET = "delete_target"
     REVOKE_API_TOKEN = "revoke_api_token"  # noqa: S105 — scope value, not a secret
     CLEAR_CREDENTIAL = "clear_credential"
-    """Added Phase 6 (security review H-3): clearing a credential silently
+    """Clearing a credential silently
     drops every active stream to that target. A stolen-cookie attacker
     without this gate can knock all targets offline. Same UX shape as
     DELETE_TARGET, so the prompt copy mirrors that flow."""
     REVEAL_INGEST_KEY = "reveal_ingest_key"
-    """Phase 9: the ingest-key reveal endpoint at
+    """The ingest-key reveal endpoint at
     `POST /api/settings/reveal-ingest-key` requires a fresh password
     reprompt. Distinct from REVEAL_STREAM_KEY because the threat
     profile differs — a leaked ingest key only enables loopback
@@ -112,7 +112,7 @@ class RepromptStore:
 
     Periodic `prune_expired()` calls keep the dict from growing
     unboundedly under abandoned grants. The main app's lifespan task
-    schedules this in Phase 6; for tests, call it explicitly.
+    schedules this; for tests, call it explicitly.
 
     Failure modes for `consume` collapse to a single False return —
     "wrong user" and "wrong scope" and "expired" are indistinguishable
@@ -144,7 +144,7 @@ class RepromptStore:
         _logger.info(
             "reprompt_grant_issued",
             # Log a SHA-256 fingerprint of the grant ID rather than a
-            # prefix of the plaintext (Phase 3 security review #9). The
+            # prefix of the plaintext. The
             # fingerprint is grep-able for correlating issue ↔ consume
             # in audit trails without exposing any portion of the
             # plaintext that an attacker could use to narrow a search.

@@ -1,6 +1,6 @@
 """Restream_Plus control plane.
 
-See `docs/SESSION_HANDOFF.md` for the project orientation and
+See `docs/architecture/system-overview.md` for the orientation and
 `docs/architecture/README.md` for the ADR index.
 """
 

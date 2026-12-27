@@ -17,14 +17,14 @@ import { useRecentEventsActions, type RecentEvent } from "@/components/RecentEve
 /**
  * Owns the WS singleton lifecycle for the authenticated session.
  * Mounted as a sibling of <AppShell> inside <RequireAuth> per
- * phase-8-design-memo §R. Renders nothing.
+ * Renders nothing.
  *
  * Responsibilities:
  *  1. connect() on mount, disconnect() on unmount.
  *  2. Subscribe to envelopes, Zod-validate, and patch the run-state
  *     cache via `applyWsEventToCache`. This is the SOLE writer to
  *     `["run","state"]` outside its own queryFn (must-not-get-wrong
- *     §W#2).
+ *     important).
  *  3. Edge-detect target-state transitions and dispatch matching
  *     entries into the RecentEvents store.
  */
@@ -56,7 +56,7 @@ export function StatusStreamHost(): ReactNode {
 
       // Parallel reducer for live metrics (host CPU + sparkline buffers).
       // Separate cache key because the buffers grow over time and don't
-      // belong in the run-state shape (see phase-12 stats memo).
+      // belong in the run-state shape.
       queryClient.setQueryData<LiveMetricsStateT>(
         LIVE_METRICS_QUERY_KEY,
         (prev) => applyLiveMetricsEvent(prev ?? EMPTY_LIVE_METRICS, known),

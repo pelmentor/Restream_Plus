@@ -1,5 +1,5 @@
 /**
- * `useAuthReprompt()` — the Phase 9 reprompt contract.
+ * `useAuthReprompt()` — the reprompt contract.
  *
  *   const reprompt = useAuthReprompt();
  *   const grantId = await reprompt("rotate_passphrase");
@@ -10,7 +10,7 @@
  * 401 / 429. The dialog body lives in `<AuthRepromptHost>` — see that
  * file for the singleton instance pattern.
  *
- * See phase-9-design-memo §C / §E. Singleton host is mounted exactly
+ * Singleton host is mounted exactly
  * once inside `<RequireAuth>`, as a sibling of `<StatusStreamHost>`
  * and `<AppShell>`.
  */

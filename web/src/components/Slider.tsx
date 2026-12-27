@@ -15,7 +15,7 @@ export interface SliderProps {
   readonly displayValue?: ReactNode;
 }
 
-/** Design-system §6.18 + phase-9-design-memo §D5. */
+/** Design-system §6.18. */
 export function Slider(props: SliderProps): ReactNode {
   const {
     value,

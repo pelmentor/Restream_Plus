@@ -41,10 +41,9 @@ export interface HeroCardProps {
 }
 
 /**
- * Phase 8 hero — START/STOP + state-driven body per phase-8-design-
- * memo §I.
+ * Hero: START/STOP + state-driven body.
  *
- * Click on START routes through the VK-needs-key gate (UX Q4 + §J):
+ * Click on START routes through the VK-needs-key gate:
  * any enabled VK target without a credential triggers the
  * InlinePromptCard; the user can either paste keys then start, or
  * skip (the supervisor's _credentials_satisfied gate filters skipped
@@ -147,8 +146,8 @@ export function HeroCard({
       className={cn(
         "mx-auto w-full max-w-[720px] rounded-(--radius-xl) bg-(--color-bg-elevated)",
         "border border-(--color-border-subtle) shadow-(--shadow-sm) p-(--space-8)",
-        // Reviewer M-3: --color-* tokens ship full `hsl(...)` values per
-        // Phase 7 §D — wrapping in hsl() again was invalid CSS and
+        // --color-* tokens ship full `hsl(...)` values per
+        // wrapping in hsl() again was invalid CSS and
         // silently hid the live-ambient ring.
         runState === "live" &&
           "[box-shadow:0_0_0_1px_var(--color-live-faint),var(--shadow-sm)]",

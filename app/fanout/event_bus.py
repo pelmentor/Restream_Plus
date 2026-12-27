@@ -5,10 +5,10 @@ groups: the supervisor MUST NEVER block on a slow consumer. We use a
 custom `EventBus` over a `collections.deque(maxlen=N)` rather than
 `asyncio.Queue` because Queue does not natively support drop-oldest.
 
-Single producer (the supervisor) and a single drainer (Phase 6's API
+Single producer (the supervisor) and a single drainer (the API
 task that fans events out to per-WS-client queues). The drop counter
 is monotonic and process-lifetime; a non-zero counter is a signal to
-investigate, not necessarily an alert. `/readyz` reads it (Phase 6).
+investigate, not necessarily an alert. `/readyz` reads it.
 
 Event ordering matters for the WS consumer (a `state` event after
 `progress` must arrive after it), so we use one queue carrying a
@@ -136,7 +136,7 @@ class EventBus:
         """Monotonic count of events dropped due to overflow.
 
         Process-lifetime; never reset at runtime. /readyz reads this in
-        Phase 6 to surface "we're losing events" to the operator.
+        surface "we're losing events" to the operator.
         """
         return self._dropped_total
 
@@ -172,11 +172,10 @@ class EventBus:
         callers process the batch sequentially. Cancellation closes the
         async iterator cleanly via the standard generator protocol.
 
-        Phase-5 scope: there is exactly one drainer (the API task that
+        There is exactly one drainer (the API task that
         broadcasts to WS clients). Per-WS-client fan-out queues with
-        their own per-client backpressure / disconnect watermark are a
-        Phase-6 concern; the docstring at the top of this module
-        describes that future shape but it is NOT yet implemented.
+        their own per-client backpressure / disconnect watermark, as
+        described at the top of this module, are NOT implemented.
         """
         while True:
             async with self._cond:

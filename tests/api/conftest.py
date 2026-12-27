@@ -1,6 +1,6 @@
-"""Shared Phase 6 test fixtures.
+"""Shared API test fixtures.
 
-`_make_test_app` mounts every Phase 6 router on a fresh FastAPI app
+`_make_test_app` mounts every API router on a fresh FastAPI app
 and wires `app.state` the same way the real lifespan does — minus
 the asyncio TaskGroup, which would otherwise need its own scaffold
 per test. The `LockedModeMiddleware` is registered up front so the
@@ -66,7 +66,7 @@ def _build_settings(tmp_path: Path, **overrides: object) -> AppSettings:
         "passphrase_source": "paste",
         "data_dir": tmp_path,
         "admin_password": ADMIN_PASSWORD,
-        # Phase 10 §Q1: production default is True, but tests don't run
+        # production default is True, but tests don't run
         # nginx — opt out to keep /readyz green in the suite. Individual
         # tests that want to exercise the nginx probe override.
         "healthz_check_nginx": False,
@@ -184,11 +184,11 @@ def _make_test_app(
     supervisor: FakeSupervisor,
     bus: EventBus,
 ) -> FastAPI:
-    """Mount every Phase 6 router on a fresh app, skipping the lifespan.
+    """Mount every API router on a fresh app, skipping the lifespan.
 
     The lifespan-side wiring (Supervisor TaskGroup, ws_broadcaster,
-    reprompt_pruner) is exercised by `tests/api/test_main.py`; per-route
-    tests skip it and inject the wiring directly so tests stay sub-second.
+    reprompt_pruner) is not exercised here: per-route tests skip it and
+    inject the wiring directly so tests stay sub-second.
     """
     app = FastAPI()
     app.state.settings = settings
@@ -230,7 +230,7 @@ async def app(
         supervisor=fake_supervisor,
         bus=event_bus,
     )
-    # Phase 9 GET /api/about reads `app.state.started_at` directly. The
+    # GET /api/about reads `app.state.started_at` directly. The
     # lifespan captures it in production; tests bypass the lifespan, so
     # we set it here. Pinned to an obviously-fake distant-past timestamp
     # so uptime calculations in tests are non-zero and predictable.

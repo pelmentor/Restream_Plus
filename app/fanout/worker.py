@@ -101,7 +101,7 @@ class WorkerExitEvent:
 @dataclass(frozen=True, slots=True)
 class WorkerStalledEvent:
     """No progress frame for `no_progress_for` — distinct from `error`
-    because Phase 6 may render it differently."""
+    because the UI may render it differently."""
 
     no_progress_for: timedelta
 

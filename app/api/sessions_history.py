@@ -28,7 +28,7 @@ async def list_run_history(
     before: Annotated[datetime | None, Query()] = None,
 ) -> RunHistoryPage:
     repo = SessionsHistoryRepository(session)
-    # Cursor-pushed-to-SQL per code review H-3: fetch `limit + 1` to
+    # Cursor-pushed-to-SQL: fetch `limit + 1` to
     # detect "is there a next page?", then slice to `limit`. The repo
     # applies `before` at the SQL layer so the count is correct by
     # construction.

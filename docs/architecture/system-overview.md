@@ -40,7 +40,7 @@ This document is the load-bearing architectural map. Detailed decisions live in
 - Auto-scaling, multi-node clustering, region failover.
 
 The product is a "appliance for one streamer". Doing more would violate the
-software architect rule against unnecessary complexity (see ADR-0001).
+rule against unnecessary complexity (see ADR-0001).
 
 ## 2. Bounded contexts and components (C4 — container view)
 
@@ -117,7 +117,7 @@ software architect rule against unnecessary complexity (see ADR-0001).
 - **Worker**: one outbound push of the loopback RTMP feed to one URL. The
   abstraction is defined by a `Worker` protocol; the v1 implementation is
   `FFmpegWorker`. See ADR-0008.
-- **Three state types** (per F# SA-A2 — never collapsed into one):
+- **Three state types** (never collapsed into one):
   - `RunState` (system-wide): `offline | starting | armed | live |
     stopping | error`. Toggled by START/STOP.
   - `TargetEnabled` (per-target policy): `enabled | disabled`.

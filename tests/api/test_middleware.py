@@ -1,6 +1,6 @@
 """LockedModeMiddleware — allowlist + 503 shape.
 
-Closes the Phase 3 deferred gap: any new route added in Phase 6+
+Closes a gap: any new route
 that the middleware doesn't allowlist falls into the 503 branch
 regardless of whether the handler depends on `require_unlocked_keys`.
 """
@@ -167,8 +167,8 @@ async def test_spa_root_reachable_in_locked_mode() -> None:
 
 
 # ----------------------------------------------------------------------
-# Coverage test — every real Phase-6 router must be blocked in locked
-# mode except the allowlisted ones. Code review M-7: a future author
+# Coverage test — every real router must be blocked in locked
+# mode except the allowlisted ones. A future author
 # adding a router without checking the allowlist sees this test fail.
 # ----------------------------------------------------------------------
 

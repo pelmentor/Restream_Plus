@@ -5,7 +5,7 @@ import { statusStream, type WsConnectionStatus } from "@/lib/ws";
 /**
  * Subscribes to the WS singleton's connection status. Multi-cast — any
  * number of components can call this; only the StatusStreamHost owns
- * the underlying socket lifecycle (per phase-8-design-memo §R).
+ * the underlying socket lifecycle.
  */
 export function useWsConnectionStatus(): WsConnectionStatus {
   return useSyncExternalStore(

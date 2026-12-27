@@ -1,7 +1,7 @@
 """Credentials repository — encrypted stream-key material per ADR-0006/0009.
 
 The repository stores opaque AEAD outputs (ciphertext, nonce, salt).
-It does NOT decrypt — that's the job of a higher service layer (Phase 3+)
+It does NOT decrypt — that's the job of a higher service layer
 which combines this repo with `app.crypto`.
 """
 
@@ -26,7 +26,7 @@ class CredentialDTO(BaseModel):
 
     `lifetime` is the string value of the enum from ADR-0009
     (`persistent` | `per_session` | `refresh_token`). The domain layer
-    in Phase 4 will define the enum and the policy that maps it to
+    defines the enum and the policy that maps it to
     behaviour; this DTO carries it as a string to keep the persistence
     layer self-contained.
     """
@@ -108,7 +108,7 @@ class CredentialsRepository:
 
     async def list_all_for_rewrap(self) -> tuple[CredentialDTO, ...]:
         """Return every credential row for the rotate-passphrase re-wrap
-        loop (Phase 9). Sorted by id for deterministic test runs.
+        loop. Sorted by id for deterministic test runs.
 
         The caller decrypts each row's ciphertext with the OLD KEK and
         re-encrypts with the NEW KEK + a fresh per-row salt; this
@@ -125,8 +125,8 @@ class CredentialsRepository:
         nonce: bytes,
         salt: bytes,
     ) -> None:
-        """Re-wrap a single credential row's AEAD material (Phase 9
-        rotate-passphrase). Statement-level UPDATE so the caller can
+        """Re-wrap a single credential row's AEAD material
+        (rotate-passphrase). Statement-level UPDATE so the caller can
         wrap N of these in a single transaction.
 
         `last4`, `lifetime`, `expires_at`, `target_id`, `created_at`

@@ -53,10 +53,10 @@ Always use `sqlite3 .backup`.
 | `/data/.kdf_salt` | YES | 16-byte salt. Argon2id derives the root key from `passphrase + salt`. No salt = no decryption. |
 | `/data/.kdf_salt.previous` | If present | Lives ≤ 24 h after a passphrase rotation. Include so a same-window restore can fall back to the prior passphrase. |
 | `/data/tls/` | If non-empty | Operator-supplied TLS certs (uncommon if a reverse proxy terminates TLS). |
-| `/data/logs/` | **NO** | Operational data, sensitive (can contain ingest-key fragments per Phase 10 §I), and not needed for restoration. Exclude. |
+| `/data/logs/` | **NO** | Operational data, sensitive (can contain ingest-key fragments), and not needed for restoration. Exclude. |
 
 The `.first-boot-password` file referenced in `.gitignore` is
-precautionary; the codebase does not write it (S-14).
+precautionary; the codebase does not write it.
 
 ## The primitive — `sqlite3 .backup`
 
@@ -120,13 +120,13 @@ you prefer those.
 If you need a single tar of the full `/data` tree:
 
 ```bash
-docker stop -t 30 restream-plus   # graceful; flushes WAL + writes audit row (S-8)
+docker stop -t 30 restream-plus   # graceful; flushes WAL + writes audit row
 
 # /var/lib/docker/volumes/restream-data/_data is the host path for a
 # named volume; substitute your bind-mount path if you use one.
 sudo tar -cf - -C /var/lib/docker/volumes/restream-data/_data \
-    --exclude=logs \
-    . | age -r <pubkey> > backup-cold.tar.age
+    --exclude=logs \.
+    | age -r <pubkey> > backup-cold.tar.age
 
 docker start restream-plus
 ```
@@ -193,7 +193,7 @@ matching passphrase-of-record so you can always read them).
 The ordering is load-bearing. Do not reorder.
 
 ```bash
-# 1. Stop the running container (-t 30 per S-8)
+# 1. Stop the running container (-t 30)
 docker stop -t 30 restream-plus
 docker rm restream-plus
 
@@ -248,8 +248,8 @@ docker logs --since 1m -f restream-plus
 
 If you see `SchemaVersionMismatchError`: the backup is from a
 different `SCHEMA_VERSION` than the image you started. Use the same
-image version that wrote the backup, or follow the export → reimport
-procedure in [upgrade.md](upgrade.md).
+image version that wrote the backup, or start on an empty volume and
+enter your configuration again ([upgrade.md](upgrade.md)).
 
 ## Verify
 
@@ -283,7 +283,7 @@ strongest non-revealing test for v1.
 | --- | --- | --- |
 | `sqlite3 .backup`: "database is locked" | A transaction is holding a long write lock | Retry; if persistent, restart the container (`-t 30`) and retry. |
 | Restored DB returns 500 on every panel request | Wrong salt or wrong passphrase — credentials cannot decrypt | Check you restored `.kdf_salt` (and `.kdf_salt.previous` if applicable) from the *same* backup as the DB; check the passphrase matches what was active when the backup was taken. |
-| `SchemaVersionMismatchError` on boot after restore | Backup is from a different `SCHEMA_VERSION` than the running image | Use the same image version that wrote the backup, or follow export → reimport in [upgrade.md](upgrade.md). |
+| `SchemaVersionMismatchError` on boot after restore | Backup is from a different `SCHEMA_VERSION` than the running image | Use the same image version that wrote the backup, or start fresh as in [upgrade.md](upgrade.md). |
 | Restore succeeds, targets are present, but credentials show "decryption failed" | `/data/.kdf_salt` is from a different rotation epoch than the DB | Restore both files from the same backup snapshot. If you only have `.kdf_salt.previous` and not `.kdf_salt` from that time, you must use the matching older passphrase. |
 
 ## Log handling
@@ -291,8 +291,8 @@ strongest non-revealing test for v1.
 The backup procedure excludes `/data/logs/` for size + sensitivity
 reasons. If you DO include logs (e.g., for forensic export), treat
 them as sensitive: `/data/logs/nginx-error.log` can contain ingest-key
-fragments in upstream HTTP error context (Phase 10 §I).
-**Do not share `/data/logs/` files publicly without redaction** (S-22).
+fragments in upstream HTTP error context.
+**Do not share `/data/logs/` files publicly without redaction**.
 
 ## See also
 

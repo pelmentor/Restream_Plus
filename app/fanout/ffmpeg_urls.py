@@ -56,8 +56,7 @@ def compose_out_url(
         raise ValueError("target_url must not be empty")
     if not target_url.startswith(("rtmp://", "rtmps://")):
         raise ValueError(
-            "target_url must use rtmp:// or rtmps:// scheme; "
-            "ffmpeg argv injection guard (post-Phase-5 review fix M4)"
+            "target_url must use rtmp:// or rtmps:// scheme; " "ffmpeg argv injection guard"
         )
 
     if role is WorkerRole.BACKUP and target_type is not TargetType.YOUTUBE:

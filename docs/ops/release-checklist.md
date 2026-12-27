@@ -26,9 +26,9 @@ intend to ship.
 - Local `cosign` 2.2+ is installed.
 - Local Docker is installed (for the post-publish smoke).
 - Branch protection per [branch-protection.md](branch-protection.md)
-  is already in place (verify in step 8 below).
+  is already in place (verify in step 9 below).
 - GHCR retention per [ghcr-retention.md](ghcr-retention.md) is
-  already in place (verify in step 9 below).
+  already in place (verify in step 10 below).
 
 ## Pre-tag
 
@@ -40,7 +40,7 @@ gh run list --branch main --workflow ci.yml --limit 1
 ```
 
 If CI is red, fix CI before tagging. Do NOT push the tag through a
-red main. Do NOT use admin bypass to merge (BA-26).
+red main. Do NOT use admin bypass to merge.
 
 ### 2. Lockfiles are fresh
 
@@ -56,7 +56,7 @@ gh run view "$RUN_ID" --json jobs \
 ```
 
 The `backend-lockfile` job catches drift between `pyproject.toml` and
-`docker/requirements*.hashes.lock` (PA-30 required check).
+`docker/requirements*.hashes.lock`.
 
 ### 3. Spot-check `platforms-reference.md`
 
@@ -75,8 +75,8 @@ Include:
 - **`[schema-bump]`** annotation if this release bumps
   `SCHEMA_VERSION` (it bumps the constant in
   [app/db/schema_init.py](../../app/db/schema_init.py)). Schema bumps
-  REQUIRE an export → reimport entry added to
-  [upgrade.md](upgrade.md) in the same release commit (S-22 / BA-22).
+  REQUIRE an entry in [upgrade.md](upgrade.md) saying what an operator
+  has to re-enter, in the same release commit.
 - Cosign version tested with this release.
 - Any breaking changes (env-var rename, port change, etc.).
 - Migration guidance.
@@ -93,9 +93,9 @@ minimum touch the date on:
 - [branch-protection.md](branch-protection.md)
 - [ghcr-retention.md](ghcr-retention.md)
 
-(release-checklist.md itself updates as part of this step. S-28.)
+(release-checklist.md itself updates as part of this step.)
 
-This is a *manual* edit by design (S-30 forbids auto-generated docs);
+This is a *manual* edit by design (no auto-generated docs);
 the release workflow does not touch `docs/ops/`.
 
 ### 6. Open a release-prep PR
@@ -114,8 +114,7 @@ git tag v<X.Y.Z>
 git push origin v<X.Y.Z>
 ```
 
-Tag triggers `.github/workflows/release.yml`. PA-19 enforces tag
-immutability: re-cutting `vX.Y.Z` fails the publish; the only path is
+Tag triggers `.github/workflows/release.yml`. The workflow enforces tag immutability: re-cutting `vX.Y.Z` fails the publish; the only path is
 the next patch.
 
 `release.yml` runs: preflight (cosign-verify the tag is unsigned-new) →
@@ -123,7 +122,7 @@ build amd64 + arm64 (native runners) → grype HIGH+ fixable blocks →
 smoke (runtime amd64) → merge manifests → cosign keyless OIDC sign →
 publish up to five tags from this workflow: `:vX.Y.Z`, `:vX.Y`,
 `:vX` (omitted for `v0.*`), `:latest` (only for non-v0 non-pre-release
-tags per PA-20), and `:sha-<short>`. The `:edge` tag is published
+tags), and `:sha-<short>`. The `:edge` tag is published
 separately by `build-image.yml` on every main push, not by
 `release.yml`.
 
@@ -151,7 +150,7 @@ gh api repos/<OWNER>/Restream_Plus/branches/main/protection \
     required_checks: .required_status_checks.contexts,
     enforce_admins: .enforce_admins.enabled
   }'
-# Expected: required_checks contains all 5 PA-30 names;
+# Expected: required_checks contains all 5 required check names;
 #           enforce_admins is true.
 ```
 
@@ -177,7 +176,7 @@ trust-store is misconfigured. Verifying locally catches OIDC /
 Fulcio cert / Rekor inclusion issues that would block operators.
 
 The cosign verify command is byte-identical with the same command in
-[deployment.md](deployment.md) and [upgrade.md](upgrade.md) (S-9):
+[deployment.md](deployment.md) and [upgrade.md](upgrade.md):
 
 ```bash
 cosign verify \
@@ -271,10 +270,9 @@ in your local config to keep transient drafts out of accidental
 `git add -A` commits.
 
 If this release bumps `SCHEMA_VERSION`, the release body MUST carry
-`[schema-bump]` in the title or the first line (S-22 / BA-22).
+`[schema-bump]` in the title or the first line.
 
-The release body is the canonical changelog (per
-[phase-12-design-memo.md §I.4](../architecture/phase-12-design-memo.md)).
+The release body is the canonical changelog.
 No tracked `RELEASES.md` / `CHANGELOG.md` is maintained for v1.
 
 ### 14. Announce
@@ -287,11 +285,11 @@ implications.
 
 | Item | Why |
 | --- | --- |
-| Cosign-verify the freshly-published image against YOUR clock | Catches local OIDC / clock / cosign-version drift that would block operators (S-29 / BA-24). |
-| Real-RTMP publish smoke | CI smoke verifies the container boots and `/livez` is up. Humans verify the actual data path (S-27 / BA-23). |
-| Update release notes | CI cannot anticipate the operator-relevant narrative (S-30 forbids auto-generated docs). |
+| Cosign-verify the freshly-published image against YOUR clock | Catches local OIDC / clock / cosign-version drift that would block operators. |
+| Real-RTMP publish smoke | CI smoke verifies the container boots and `/livez` is up. Humans verify the actual data path. |
+| Update release notes | CI cannot anticipate the operator-relevant narrative (no auto-generated docs). |
 | Spot-check platform URLs | Platforms move endpoints; CI doesn't know what's current. |
-| Update `last-verified:` in ops docs | Per S-28 / S-30: manual; the release workflow does not touch `docs/ops/`. |
+| Update `last-verified:` in ops docs | Manual; the release workflow does not touch `docs/ops/`. |
 | Verify branch protection + GHCR retention | Settings-only; CI cannot self-verify. |
 
 ## Verify
@@ -302,7 +300,7 @@ After step 14:
 # 1. Release exists
 gh release view v<X.Y.Z>
 
-# 2. Six tags published (subset visible via gh)
+# 2. Release tags published (plus :edge from main)
 gh api -H "Accept: application/vnd.github+json" \
    /users/<OWNER>/packages/container/restream-plus/versions \
    --jq '[.[] | .metadata.container.tags[]] | unique | map(select(startswith("v") or .=="latest" or .=="edge" or startswith("sha-")))'
@@ -318,7 +316,7 @@ cosign verify \
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| `git push origin v<X.Y.Z>` rejected | Tag already exists (PA-19 immutability) | Cut the next patch: `v<X.Y.(Z+1)>`. NEVER force-push tags. |
+| `git push origin v<X.Y.Z>` rejected | Tag already exists (tags are immutable) | Cut the next patch: `v<X.Y.(Z+1)>`. NEVER force-push tags. |
 | `release.yml` failed at grype scan | A HIGH+ CVE with a fix is present in the image | Bump the affected dep; cut the next patch. Do NOT add a grype suppression to push the release. |
 | `cosign verify` fails locally on a freshly-published image | OIDC issuer drift / Rekor delay / local clock skew / cosign version | Re-check clock; retry with the latest `cosign` release. Wait 60 s if Rekor inclusion is propagating. If persistent, file an issue. |
 | Branch protection drifted (a required check disappeared) | Workflow job rename without updating GitHub UI | Re-apply settings per [branch-protection.md](branch-protection.md). Note: re-add the new check name; remove the stale one. |
@@ -330,5 +328,5 @@ cosign verify \
 - [ghcr-retention.md](ghcr-retention.md)
 - [deployment.md](deployment.md) — what operators will read after you ship.
 - [upgrade.md](upgrade.md) — particularly *Schema-bump releases* if you bumped `SCHEMA_VERSION`.
-- [phase-11-design-memo.md](../architecture/phase-11-design-memo.md) — CI/CD topology.
-- [phase-12-design-memo.md](../architecture/phase-12-design-memo.md) — ops-docs design.
+
+

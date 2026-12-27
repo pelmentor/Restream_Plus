@@ -1,6 +1,6 @@
 """Per-Worker WorkerState machine + WorkerRole + WorkerSnapshot.
 
-`WorkerSnapshot` is the *value object* the supervisor (Phase 5) hands
+`WorkerSnapshot` is the *value object* the supervisor hands
 to the domain layer. It carries everything `Target.ui_state()` and
 `aggregate_target_health()` need, without dragging asyncio or subprocess
 into the domain.
@@ -122,11 +122,11 @@ class WorkerProgressSnapshot:
 class WorkerSnapshot:
     """Domain-layer view of a Worker's current state.
 
-    Phase 5's concrete `Worker` (FFmpegWorker for v1) projects into this
+    The concrete `Worker` (FFmpegWorker for v1) projects into this
     on every event. The Target aggregate stores at most one snapshot per
     role and consults it when computing UI state and health.
 
-    `last_error` arrives already redacted (RedactionSink in Phase 5).
+    `last_error` arrives already redacted (RedactionSink).
     `breaker_failures_in_window` is the count from `CircuitBreaker.
     failure_count_in_window(now)` at the moment the snapshot was built;
     it's a UI-surface number, not authoritative for routing decisions.

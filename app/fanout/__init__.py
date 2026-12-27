@@ -1,7 +1,7 @@
 """Fan-out layer — supervisor + per-target FFmpeg workers + redaction.
 
 Per ADR-0003 (control-plane is the supervisor) and ADR-0008 (Worker
-protocol + RedactionSink). Phase 5 ships:
+protocol + RedactionSink). The package ships:
 
 - The pure-CPU primitives (`RedactionSink`, `ProgressParser`, `compute_backoff`).
 - The subprocess abstraction (`ProcessSpawner`, `AsyncioProcessSpawner`).
@@ -15,7 +15,7 @@ This package may import from `app.domain` (the domain layer is pure and
 stable), `app.repositories` (DTOs only), `app.crypto` (AEAD decrypt of
 stream keys), `app.auth.key_material` (KEK access), and
 `app.logging_setup` (CredentialRegistry). It must NOT import from
-`app.api` — that direction is reserved for Phase 6 wiring; an AST-walk
+`app.api` — that direction is reserved for the HTTP layer; an AST-walk
 test (`tests/fanout/test_no_inward_imports.py`) enforces it.
 """
 

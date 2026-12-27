@@ -8,14 +8,14 @@ Two routers exported:
                   works in locked mode (per `LockedModeMiddleware`
                   allowlist).
 
-Per Phase 6 design memo §Q7: `BackgroundTasks` schedules the post-
+`BackgroundTasks` schedules the post-
 login Argon2id rehash AFTER the response body is sent so the
 ~100 ms cost is paid off the request hot path. The closure captures
 the sessionmaker (NOT a session — that one is already closed by the
 time the BG task runs) and uses `asyncio.to_thread` for the actual
 Argon2 work, mirroring the verifier's threading pattern.
 
-Per Phase 6 design memo §Q5: unlock has its own rate limiter, NOT
+Unlock has its own rate limiter, NOT
 shared with login. 3/IP/15min per ADR-0010.
 """
 
@@ -90,7 +90,7 @@ session revoke + audit (~5 ms). The failure path returns after verify
 (~100 ms) without the hash. Without padding, an attacker with a
 stolen reprompt grant could distinguish "wrong current password" from
 "correct" via timing — collapsing the reprompt's defence-in-depth.
-Per Phase 6 security review H-5. The 300 ms ceiling is generous
+The 300 ms ceiling is generous
 relative to Argon2's natural latency."""
 
 
@@ -131,7 +131,7 @@ async def login(
     )
 
     if outcome.needs_rehash:
-        # Closes Phase-3 deferred gap per Phase 6 design memo §Q7.
+        # Upgrade a weak password hash.
         # Runs AFTER the response is sent (Starlette guarantees this
         # via the BackgroundTasks contract); idempotent under races;
         # failure-tolerant.
@@ -185,7 +185,7 @@ async def _rehash_admin_password(
 async def me(auth: AuthenticatedRequestDep) -> UserSummary:
     """Return the authenticated user, or 401 if the cookie is missing/expired.
 
-    Load-bearing for the Phase 7 frontend's `<RequireAuth>` guard: on a hard
+    Load-bearing for the frontend's `<RequireAuth>` guard: on a hard
     reload of the SPA, this is how the client learns whether its
     `__Host-rp_session` cookie still resolves to a live session without
     issuing a side-effect probe against an unrelated endpoint.
@@ -262,7 +262,7 @@ async def change_password(
     ):
         raise http_exception(ErrorCode.REPROMPT_INVALID_OR_EXPIRED, status.HTTP_403_FORBIDDEN)
 
-    # Wrap the body in a constant-time floor — security review H-5.
+    # Wrap the body in a constant-time floor.
     start = time.perf_counter()
     try:
         # Verify the supplied current password as final guard. The reprompt
@@ -404,7 +404,7 @@ async def unlock(
         await km.unlock(body.passphrase)
     except Exception as exc:
         limiter.record_failure(ip=client_ip, username="__unlock__")
-        # Security review L-2: log the type, not `str(exc)` — Argon2 /
+        # Log the type, not `str(exc)` — Argon2 /
         # HKDF exception messages may include parameter values, and disk
         # logs an operator shares for debugging would surface them.
         _logger.warning("unlock_failed", ip=client_ip, exc_type=type(exc).__name__)

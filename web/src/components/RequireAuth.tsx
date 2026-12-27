@@ -21,7 +21,7 @@ export function RequireAuth({ children }: { children: ReactNode }): ReactNode {
   const { data, error, isPending } = useQuery<UserSummaryT, ApiError>({
     queryKey: SESSION_QUERY_KEY,
     queryFn: () => apiFetch("auth/me", { silenceGlobalErrors: true }, UserSummary),
-    // meta.silenceGlobalErrors — review M-1: this query handles 401 /
+    // meta.silenceGlobalErrors: this query handles 401 /
     // 503 itself by routing to /login or /unlock; the global handler
     // must not race the inline <Navigate>.
     meta: { silenceGlobalErrors: true },

@@ -117,7 +117,7 @@ class TestHkdfInfoStrings:
         assert HKDF_INFO_API_TOKEN_MAC == b"api-token-mac-v1"
 
     def test_session_token_mac_info_is_pinned(self) -> None:
-        # Added in Phase 3 per ADR-0006 amendment. Pinned in tests so
+        # Added per the ADR-0006 amendment. Pinned in tests so
         # a typo in the constant becomes a regression rather than a
         # silent break of every existing session row's MAC.
         assert HKDF_INFO_SESSION_TOKEN_MAC == b"session-token-mac-v1"

@@ -5,8 +5,8 @@ const QUERY = "(prefers-reduced-motion: reduce)";
 /**
  * Whether the user has asked for reduced motion. CSS handles 90% of
  * motion respect via `@media (prefers-reduced-motion: reduce)`; this
- * hook exists for the 10% where JS needs to know (Phase 8 sparkline
- * cadence, START spring, slide-out enter/exit). Shipped in Phase 7
+ * hook exists for the 10% where JS needs to know (the sparkline
+ * cadence, START spring, slide-out enter/exit). First shipped
  * with one consumer (ThemeToggle micro-transition) so the seam is
  * stable.
  */

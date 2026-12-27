@@ -5,7 +5,7 @@ import { useWsConnectionStatus } from "@/hooks/useWsConnectionStatus";
 import { t } from "@/messages";
 
 /**
- * Per phase-8-design-memo §N + UX Q8: in-flow at the top of <main>,
+ * In-flow at the top of <main>,
  * NOT viewport-sticky. Appears on the first failed reconnect attempt
  * (not on every momentary blip), disappears on "open". Persistent (no
  * dismiss button).

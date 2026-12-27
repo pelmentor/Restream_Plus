@@ -1,8 +1,8 @@
 """Pydantic v2 request/response models for the HTTP surface.
 
-Centralised so OpenAPI sees one source per shape (per Phase 6 design
-memo §Q15) and the frontend's generated types (Phase 7+) don't
-fragment. Endpoints stay thin — request validation lives here,
+Centralised so OpenAPI sees one source per shape
+and the frontend's types don't fragment.
+ Endpoints stay thin — request validation lives here,
 business logic in services.
 
 Naming convention:
@@ -163,7 +163,7 @@ class WorkerSnapshotView(BaseModel):
 
     Mirrors the domain fields one-for-one — see
     `app/domain/worker_state.py::WorkerSnapshot`. `last_error` arrives
-    already redacted by Phase 5's `RedactionSink`, so it's safe to
+    already redacted by `RedactionSink`, so it's safe to
     forward over the wire. `last_progress` carries the most recent ffmpeg
     progress frame for UI rendering (per-target bitrate / drops).
     """
@@ -195,9 +195,9 @@ class RunStateView(BaseModel):
 
     `run_state_changed_at` is the wall-clock moment the supervisor last
     transitioned `run_state`. None when the supervisor has never run
-    (fresh boot, OFFLINE forever). The Phase 8 frontend uses this to
+    (fresh boot, OFFLINE forever). The frontend uses this to
     derive the "LIVE 00:17:42" timer; without it a hard reload mid-LIVE
-    would tick from zero (per phase-8-design-memo §A).
+    would tick from zero.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -211,7 +211,7 @@ class RunStateView(BaseModel):
 class RunActionAcceptedResponse(BaseModel):
     """202 Accepted body for /api/run/{start,stop}.
 
-    Per Phase 6 design memo §Q11: REST returns immediately with this
+    REST returns immediately with this
     body; the client watches the WS for the `run.state.changed` event
     to see the transition complete.
     """
@@ -295,7 +295,7 @@ class IngestKeyRotatedResponse(BaseModel):
     """One-time reveal body for POST /api/settings/rotate-ingest-key.
 
     The plaintext lives in this response and nowhere else; the UI
-    surfaces it via the OneTimeRevealBanner component (Phase 9). The
+    surfaces it via the OneTimeRevealBanner component. The
     previous key remains valid until `grace_until`.
     """
 
@@ -306,11 +306,11 @@ class IngestKeyRotatedResponse(BaseModel):
 
 
 class IngestKeyRevealResponse(BaseModel):
-    """Body for POST /api/settings/reveal-ingest-key (Phase 9).
+    """Body for POST /api/settings/reveal-ingest-key.
 
     The ingest key is stored plaintext in `settings.ingest_key_current`
     (nginx-rtmp's on_publish webhook must validate without the unlocked
-    KEK — see phase-9-design-memo §I.2). This endpoint surfaces it
+    KEK). This endpoint surfaces it
     after a fresh AuthReprompt grant. The plaintext is NOT logged or
     audited; only the `last4` lands in the audit row.
     """
@@ -321,7 +321,7 @@ class IngestKeyRevealResponse(BaseModel):
 
 
 class RevealCredentialResponse(BaseModel):
-    """Body for POST /api/targets/{id}/reveal-credential (Phase 9).
+    """Body for POST /api/targets/{id}/reveal-credential.
 
     AEAD-decrypts the stored stream key with the in-memory
     `stream_key_kek`. The plaintext lives in this response and the
@@ -335,20 +335,19 @@ class RevealCredentialResponse(BaseModel):
 
 
 class RotatePassphraseRequest(BaseModel):
-    """POST /api/security/rotate-passphrase body (Phase 9).
+    """POST /api/security/rotate-passphrase body.
 
     `old_passphrase` is the master passphrase the operator has been
     unlocked with — DIFFERENT from the admin password the AuthReprompt
     grant proves. Two knowledge proofs prevent a stolen-cookie +
-    stolen-admin-password attacker from re-keying the operator out
-    (see phase-9-design-memo §F.1).
+    stolen-admin-password attacker from re-keying the operator out.
 
     `new_passphrase` minimum length matches the bootstrap-generated
     20-char default (ADR-0010) loosely: 12 chars is the floor.
 
     Both fields are `SecretStr` so a Pydantic 422 (e.g., user typed an
     11-char new_passphrase) does NOT echo the submitted value back in
-    the error detail — bare `str` would (reviewer H-1).
+    the error detail — bare `str` would.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -357,12 +356,12 @@ class RotatePassphraseRequest(BaseModel):
 
 
 # ----------------------------------------------------------------------
-# HTTP sessions (Phase 9)
+# HTTP sessions
 # ----------------------------------------------------------------------
 
 
 class HttpSessionView(BaseModel):
-    """Active-session view for GET /api/security/sessions (Phase 9).
+    """Active-session view for GET /api/security/sessions.
 
     `id_fingerprint` is a 16-hex prefix of `sha256(token_hash)` — a
     stable client-side ID for revoke without exposing the HMAC
@@ -381,7 +380,7 @@ class HttpSessionView(BaseModel):
 
 
 # ----------------------------------------------------------------------
-# About (Phase 9)
+# About
 # ----------------------------------------------------------------------
 
 
@@ -494,7 +493,7 @@ class HealthResponse(BaseModel):
 
 
 WS_PROTOCOL_VERSION: int = 1
-"""Wire-protocol version. Phase 7 frontend pins to v1.
+"""Wire-protocol version. The frontend pins to v1.
 
 ADDITIVE changes (new optional fields on existing event payloads, new
 event names that older clients can safely ignore via the

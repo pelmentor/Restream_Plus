@@ -11,7 +11,7 @@ This module produces business-domain values (the cookie string, the
 session DTO, the freshly-touched user DTO). It does NOT speak HTTP —
 attaching the cookie to a response, returning JSON, mapping
 exceptions to status codes, is the FastAPI layer's job at
-`app/auth/deps.py` and `app/api/auth.py` (Phase 6).
+`app/auth/deps.py` and `app/api/auth.py`.
 
 Login timing & rate limiting:
 
@@ -31,7 +31,7 @@ Login timing & rate limiting:
         250 ms) with `asyncio.sleep` if the body finished earlier.
     (c) NOT doing inline password-rehash on successful login. A
         `needs_rehash` flag is surfaced on `LoginOutcome` for an
-        out-of-band consumer (Phase 6's BackgroundTasks or a
+        out-of-band consumer (FastAPI's BackgroundTasks or a
         scheduled maintenance job). This removes the ~100 ms timing
         spike that previously distinguished a "valid login that
         triggered a rehash" from "valid login that didn't".
@@ -41,7 +41,7 @@ Login timing & rate limiting:
   timing channel as a separate concern.
 
 Rate limiting is enforced HERE rather than at the HTTP layer (per
-the Phase 3 security review CRIT finding). Embedding the
+design). Embedding the
 `LoginRateLimiter` in `SessionAuthService.login()` makes it
 structurally impossible for a future HTTP handler to forget the
 check; the limiter is a constructor-required dependency, so a
@@ -87,8 +87,8 @@ SESSION_COOKIE_NAME_SECURE: Final[str] = "__Host-rp_session"
 prefix is enforced by browsers: it requires `Secure`, `Path=/`, and
 no `Domain` attribute, refusing any Set-Cookie that violates these.
 Combined with `HttpOnly` and `SameSite=Lax`, this gives us the
-strongest stock cookie posture without needing a CSRF token (per
-Backend Architect Q3)."""
+strongest stock cookie posture without needing a CSRF token.
+"""
 
 SESSION_COOKIE_NAME_INSECURE: Final[str] = "rp_session"
 """HTTP cookie name when `cookie_secure=False` (HTTP-only deployments).
@@ -143,11 +143,10 @@ class LoginOutcome:
 
     `needs_rehash` is True iff the verifier saw the stored password
     hash was created with parameters weaker than the current ones —
-    the Phase 6 HTTP layer should schedule a background `hash_password`
+    the HTTP layer should schedule a background `hash_password`
     + `update_password_hash` rehash. We deliberately do NOT rehash
     inline to keep the login path's wall-clock time independent of
-    whether a rehash is needed (closes a timing channel from the
-    Phase 3 security review).
+    whether a rehash is needed (closes a timing channel).
     """
 
     cookie_value: str
@@ -343,7 +342,7 @@ class SessionAuthService:
         `constant_time_floor_seconds` with `asyncio.sleep` if the
         body finished earlier. The success path may exceed the floor
         because session-row insert + last_login_at update take
-        additional DB time; the security review (Phase 3) accepted
+        additional DB time; accepted
         this as bounded by SQLite WAL latency (~5-10 ms).
         """
         normalized = normalize_username(username)
@@ -402,8 +401,8 @@ class SessionAuthService:
         if user is None or not verify_result.ok:
             raise InvalidCredentialsError("invalid_credentials")
 
-        # Rehash is NOT applied inline (per Phase 3 security review).
-        # `needs_rehash` propagates to LoginOutcome; Phase 6 schedules
+        # Rehash is NOT applied inline.
+        # `needs_rehash` propagates to LoginOutcome; the API schedules
         # a background rehash via FastAPI's `BackgroundTasks` so the
         # login response's wall-clock time does not depend on whether
         # a rehash is required.

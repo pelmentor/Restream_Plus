@@ -188,7 +188,7 @@ async def test_vk_credential_has_per_session_lifetime(auth_client: httpx.AsyncCl
 async def test_clear_credential_requires_reprompt(
     auth_client: httpx.AsyncClient,
 ) -> None:
-    """Security review H-3: clearing a credential silently knocks the
+    """Clearing a credential silently knocks the
     target offline. Reprompt is required."""
     created = await auth_client.post(
         "/api/targets",

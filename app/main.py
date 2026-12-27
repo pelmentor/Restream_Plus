@@ -1,6 +1,6 @@
 """FastAPI app factory + lifespan + uvicorn entrypoint.
 
-Per Phase 6 design memo §Q1, §Q2: single `create_app(settings) ->
+Single `create_app(settings) ->
 FastAPI` factory, single lifespan, two-TaskGroup architecture.
 
 The factory creates `KeyMaterial` (in LOCKED state) and the
@@ -100,7 +100,7 @@ REPROMPT_PRUNE_INTERVAL_SECONDS: Final[float] = 30.0
 and abandoned, the dict can't accumulate more than ~2 windows worth."""
 
 KDF_SALT_PREVIOUS_GRACE: Final[timedelta] = timedelta(hours=24)
-"""Phase 9 (ADR-0006 §"Migration / passphrase rotation"): the
+"""(ADR-0006 §"Migration / passphrase rotation") The
 `.kdf_salt.previous` file lingers 24 h after a rotation so an operator
 can restore from a backup taken before the rotation. The lifespan
 runs a periodic GC tick that unlinks the file after its mtime ages
@@ -110,7 +110,7 @@ the operator-facing window approximate, not millisecond-precise."""
 KDF_SALT_PREVIOUS_CHECK_INTERVAL_SECONDS: Final[float] = 60.0
 
 S6_NOTIFICATION_FD: Final[int] = 3
-"""Phase 10 §C+§M: file descriptor that s6-overlay's `notification-fd`
+"""File descriptor that s6-overlay's `notification-fd`
 mechanism listens on for the "service ready" signal. The s6 service
 file `/etc/s6-overlay/s6-rc.d/control-plane/notification-fd` contains
 the literal `3\\n`; s6 marks the service `ready` once we write to
@@ -134,8 +134,8 @@ def create_app(
     `process_spawner` and `supervisor_factory` are injection points
     for the test suite — production passes neither and the lifespan
     wires `AsyncioProcessSpawner` + the real `Supervisor`. Tests pass
-    a `FakeProcessSpawner` (Phase 5) and / or a `FakeSupervisor`
-    factory (Phase 6 design memo §Q13).
+    a `FakeProcessSpawner` and / or a `FakeSupervisor`
+    factory.
 
     KeyMaterial is constructed HERE (not inside the lifespan) because
     `LockedModeMiddleware` needs a stable reference at middleware-
@@ -316,7 +316,7 @@ def _make_lifespan(
         )
         app.state.auth = auth_state
 
-        # Phase 9: capture process start time + emit `app_started` audit
+        # Capture process start time + emit `app_started` audit
         # event. `/api/about` reads `app.state.started_at` directly and
         # queries the audit log for last_reboots.
         app.state.started_at = datetime.now(tz=UTC)
@@ -384,7 +384,7 @@ def _make_lifespan(
             pruner_task = api_tg.create_task(
                 _reprompt_pruner_loop(reprompts), name="reprompt-pruner"
             )
-            # Phase 9: 24-h cleanup loop for `.kdf_salt.previous`. Loop
+            # 24-h cleanup loop for `.kdf_salt.previous`. Loop
             # checks every minute against the file's mtime + the 24-h
             # grace; benign in the (typical) case where no rotation
             # has happened — the file doesn't exist and the check
@@ -404,7 +404,7 @@ def _make_lifespan(
                 pruner_task.cancel()
                 kdf_cleanup_task.cancel()
                 raise
-            # Phase 10 §C: signal s6-ready regardless of KeyMaterial unlock
+            # Signal s6-ready regardless of KeyMaterial unlock
             # state — the supervisor is ready, uvicorn has bound its socket,
             # and that's what s6's "ready" contract means (`/livez` semantics,
             # not `/readyz`). Paste-mode locked still signals ready so s6
@@ -463,7 +463,7 @@ async def _kdf_salt_previous_cleanup_loop(
     path: object,
     sessionmaker_: object,
 ) -> None:
-    """Phase 9: unlink `.kdf_salt.previous` 24 h after rotate-passphrase
+    """Unlink `.kdf_salt.previous` 24 h after rotate-passphrase
     writes it.
 
     Loop checks the file's mtime every minute. When the mtime is
@@ -483,7 +483,7 @@ async def _kdf_salt_previous_cleanup_loop(
     try:
         while True:
             await asyncio.sleep(KDF_SALT_PREVIOUS_CHECK_INTERVAL_SECONDS)
-            # Reviewer M-4: narrow the suppress so PermissionError / OSError
+            # narrow the suppress so PermissionError / OSError
             # / audit failures surface as warnings instead of being silently
             # swallowed. FileNotFoundError on the stat/unlink path is the
             # only condition that's legitimately ignorable (race with a
@@ -518,7 +518,7 @@ async def _kdf_salt_previous_cleanup_loop(
 
 
 def _notify_s6_ready() -> None:
-    """Phase 10 §M: write the s6-overlay "service ready" signal.
+    """Write the s6-overlay "service ready" signal.
 
     s6's `notification-fd` mechanism reads from `S6_NOTIFICATION_FD`
     (fd 3). The contract is: write a newline, then **close** the fd —
@@ -526,7 +526,7 @@ def _notify_s6_ready() -> None:
     from being inherited by every subsequent ffmpeg child the
     supervisor spawns (which would leak into `/proc/<ffmpeg-pid>/fd/3`
     and confuse s6's diagnostics if the child happened to write to
-    fd 3). Reviewer C1 (Phase 10 review): without the close, fd 3
+    fd 3). Without the close, fd 3
     survives across `subprocess.Popen` calls because Python's default
     is `close_fds=True` only for fds it knows about — fd 3 from
     `os.write` falls outside that scope on some platforms.
@@ -573,7 +573,7 @@ def main() -> None:
         factory=True,
         log_config=None,  # structlog handles formatting; uvicorn defaults clobber.
         access_log=False,
-        # Phase 10 §M / ADR-0001 — LOAD-BEARING. Multiple workers would
+        # ADR-0001 — LOAD-BEARING. Multiple workers would
         # each hold their own KeyMaterial (passphrase unlock per worker),
         # each spawn a Supervisor TaskGroup (multiple ffmpeg fan-outs of
         # the same RTMP publish), each call `on_publish` (duplicate audit

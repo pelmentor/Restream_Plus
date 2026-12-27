@@ -45,7 +45,7 @@ export class ApiError extends Error {
 }
 
 /**
- * Per phase-7-design-memo §E: the bus is the seam between pure fetch
+ * The bus is the seam between pure fetch
  * code and the React/Router-aware handler in App.tsx. Subscribers are
  * added once at app start; unsubscribe is unused in v1 (the App
  * lifetime is the page lifetime).

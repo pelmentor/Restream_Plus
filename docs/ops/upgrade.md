@@ -20,9 +20,9 @@ downtime beyond a controlled window.
 # 6. Only then remove the old image.
 ```
 
-If the release notes say `[schema-bump]`, you must go through
-export → reimport (see *Schema-bump releases* below), not a direct
-upgrade.
+If the release notes say `[schema-bump]`, a direct upgrade will not
+boot. You start from an empty database and enter your settings again
+(see *Schema-bump releases* below).
 
 ## When to use this
 
@@ -43,7 +43,7 @@ This doc does NOT cover:
 
 ## The pre-upgrade checklist
 
-In this exact order (S-21):
+In this exact order:
 
 1. **Read the release notes** for the target version. Note any
    `[schema-bump]` annotation. Note breaking changes.
@@ -65,13 +65,13 @@ In this exact order (S-21):
 
 `docker stop -t 30` is non-negotiable. Default `docker stop` (10 s)
 SIGKILLs mid-publish — corrupted segment on the platform, orphan
-audit row with `ended_at IS NULL`, audit gap. Phase 10 I-D4 (S-8).
+audit row with `ended_at IS NULL`, audit gap.
 
 ## Verify the image before pulling
 
 The cosign verify command is byte-identical with the same command in
 [deployment.md](deployment.md) and
-[release-checklist.md](release-checklist.md) (S-9):
+[release-checklist.md](release-checklist.md):
 
 ```bash
 cosign verify \
@@ -101,7 +101,7 @@ For minor / patch releases where the release notes do NOT carry
 # 4. Pull
 docker pull ghcr.io/<OWNER>/restream-plus:vX.Y.Z
 
-# 5. Stop old (-t 30 — S-8)
+# 5. Stop old (-t 30)
 docker stop -t 30 restream-plus
 docker rm restream-plus
 
@@ -128,39 +128,40 @@ docker image rm ghcr.io/<OWNER>/restream-plus:vA.B.C   # previous version
 
 ## Upgrade — schema-bump releases (`[schema-bump]`)
 
-Restream_Plus does NOT auto-migrate (ADR-0007, Rule №2). For releases
-that bump `SCHEMA_VERSION`, the upgrade path is **export → reimport**.
+Restream_Plus does NOT auto-migrate (ADR-0007), and it has no export
+or import of the database. For a release that bumps `SCHEMA_VERSION`
+you start the new image on an empty data volume and enter your
+configuration again.
 
-The new image's `_sync_bootstrap_schema` reads `PRAGMA user_version`;
-if it does not match the binary's compiled-in `SCHEMA_VERSION`, the
-container fails to start with `SchemaVersionMismatchError`. This is
-true in BOTH directions — newer DB on older binary AND older DB on
-newer binary both refuse to boot (S-20).
+The new image reads `PRAGMA user_version`; if it does not match the
+binary's compiled-in `SCHEMA_VERSION`, the container fails to start
+with `SchemaVersionMismatchError`. This is true in BOTH directions —
+newer DB on older binary AND older DB on newer binary both refuse to
+boot. The error text mentions export and reimport; no such feature
+exists, so follow the procedure below.
 
-Procedure (the release notes for a schema-bump release must include
-the exact equivalent of this procedure tailored to that release):
+Procedure:
 
 1. Take a backup (mandatory).
-2. With the **OLD** image still running, use the panel's
-   **Settings → Export** flow to download an encrypted bundle.
-   Store the bundle off-host alongside the backup.
+2. With the **OLD** image still running, write down from the panel:
+   - each target: type, label, URL, enabled, and stream key (the
+     reveal button on the target's tab asks for your password). VK
+     keys are per broadcast, there is nothing to keep;
+   - **Settings → General**: idle timeout and log retention.
 3. `docker stop -t 30` the old container.
-4. Move `/data` aside (rename the named volume, or `mv` the bind
-   path) — keep it as the rollback target.
+4. Keep the old volume: it is the rollback target, and the only copy
+   of the audit history, run history and API token list.
 5. Create a fresh, empty data volume.
-6. Start the **NEW** image with the fresh `/data` and the same
-   `RESTREAM_MASTER_PASSPHRASE`. The fresh-boot path runs
-   `schema.sql` at the new version.
-7. Open the panel; first-boot admin bootstrap applies as it did on
-   day one (ADR-0005 §"Bootstrap"). Either set
-   `RESTREAM_ADMIN_PASSWORD` for the new container or let it
-   autogenerate and capture the password from
+6. Start the **NEW** image on the fresh volume. The first boot creates
+   the database as on day one: set `RESTREAM_ADMIN_PASSWORD`, or take
+   the generated one from
    `docker logs restream-plus 2>&1 | grep -A 8 'FIRST BOOT'`.
-8. Use the panel's **Settings → Import** to load the bundle into the
-   new DB.
-9. Verify targets, credentials, and audit history all appear.
-10. Take a fresh backup of the new `/data`.
-11. After confidence: discard the aside `/data` and the old image.
+7. In the panel, add the targets and settings again.
+8. The OBS ingest key is new: copy it from **Settings → General** into
+   OBS. Create new API tokens and update whatever uses them.
+9. Start a short test stream.
+10. Take a fresh backup of the new data volume.
+11. After confidence: discard the old volume and the old image.
 
 ## Verify
 
@@ -182,7 +183,7 @@ curl -fsS http://127.0.0.1:8000/api/about | head -c 200
 
 ## Rollback
 
-The rule (S-20):
+The rule:
 
 - **Same `SCHEMA_VERSION` as the version you rolled forward from:**
   `docker stop -t 30 new && docker run old` works. The same `/data`
@@ -199,10 +200,10 @@ schema bump has no other path.
 
 | For | Tag form | Notes |
 | --- | --- | --- |
-| Production | `:vX.Y.Z` | Immutable per PA-19, signed, reproducible. |
-| Auto-patch staging | `:vX.Y` | Moves on patch releases. PA-19 protects only `:vX.Y.Z`. |
+| Production | `:vX.Y.Z` | Immutable, signed, reproducible. |
+| Auto-patch staging | `:vX.Y` | Moves on patch releases. Immutability protects only `:vX.Y.Z`. |
 | Bleeding edge / dev | `:edge` | Tracks `main`. NEVER production. |
-| "Current stable" | `:latest` | Moves on release tag, NOT main HEAD. Silent upgrades on next `docker pull`. Not recommended for production (S-24). |
+| "Current stable" | `:latest` | Moves on release tag, NOT main HEAD. Silent upgrades on next `docker pull`. Not recommended for production. |
 
 Pin production to `:vX.Y.Z` (by digest if you also want
 attacker-resistance against registry-level tag substitution).
@@ -211,11 +212,11 @@ attacker-resistance against registry-level tag substitution).
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| `SchemaVersionMismatchError` on boot of the new image | Release bumps `SCHEMA_VERSION`; you did a direct upgrade instead of export → reimport | Stop the new image. Roll back to the old image. Then follow *Schema-bump releases* above. |
-| `SchemaVersionMismatchError` on boot of the old image after a "quick rollback" | New image already migrated `PRAGMA user_version` on a prior boot | Restore the pre-upgrade backup (the one you took at step 2), then run the old image. |
+| `SchemaVersionMismatchError` on boot of the new image | Release bumps `SCHEMA_VERSION`; you did a direct upgrade onto the old database | Stop the new image. Roll back to the old image. Then follow *Schema-bump releases* above. |
+| `SchemaVersionMismatchError` on boot of the old image after a "quick rollback" | The volume now holds a database the newer image created | Restore the pre-upgrade backup (the one you took at step 1), or point the old image at the old volume. |
 | `docker pull` succeeds but `cosign verify` fails | OIDC issuer changed, certificate identity drift, or compromised image | STOP. Do not deploy. Re-read [deployment.md](deployment.md) *Verify the image before you run it* and file an issue. |
 | `/readyz` stuck at 503 after upgrade | Paste-mode container needs interactive unlock, OR a sub-check is failing | `curl /readyz` and read the `checks{}` body — see [maintenance.md](maintenance.md) on-call playbook. |
-| Audit log shows `ended_at IS NULL` rows from the upgrade window | `docker stop` was run without `-t 30` | Cannot recover the lost session-end audit; in future use `-t 30` or `docker compose stop` with `stop_grace_period: 30s`. (S-8.) |
+| Audit log shows `ended_at IS NULL` rows from the upgrade window | `docker stop` was run without `-t 30` | Cannot recover the lost session-end audit; in future use `-t 30` or `docker compose stop` with `stop_grace_period: 30s`. |
 
 ## See also
 

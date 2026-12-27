@@ -8,7 +8,7 @@ Accepted — 2026-05-15
 Per ADR-0006, the master passphrase is the root of the in-memory KEK
 that decrypts stream keys. The container refuses to start without it.
 
-Software Architect review F# SA-B.passphrase / SA-E.headless flagged the
+This ADR addresses the
 operational consequence: a homelab box that loses power at 3am restarts,
 the container starts, the control plane refuses to function until the
 user pastes the passphrase. The stream pipeline is down until the user
@@ -22,7 +22,7 @@ implicit:
 2. Default to interactive prompt, accept the homelab failure mode by
    silence.
 
-Neither is acceptable under Rule №1. The ADR must *name* the choice.
+Neither is acceptable as a silent default. The ADR must *name* the choice.
 
 ## Decision
 

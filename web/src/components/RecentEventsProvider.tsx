@@ -10,8 +10,8 @@ import {
 } from "react";
 
 /**
- * In-memory store for the RecentEventsMenu (design-system §6.21,
- * phase-8-design-memo §O). React Context + reducer; mounted inside
+ * In-memory store for the RecentEventsMenu (design-system §6.21).
+ * React Context + reducer; mounted inside
  * RequireAuth so AppShell (the bell) and StatusStreamHost (the
  * producer) share one source. Capped at 50 entries.
  */

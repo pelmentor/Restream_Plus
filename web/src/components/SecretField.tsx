@@ -42,7 +42,7 @@ export type SecretFieldProps =
   | PasteOnlyFieldProps;
 
 /**
- * Design-system §6.10 + phase-9-design-memo §D1.
+ * Design-system §6.10.
  *
  * Three variants:
  *  - masked    — `•••• 7F2A`; eye click triggers AuthReprompt + reveal

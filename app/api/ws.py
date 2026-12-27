@@ -1,7 +1,5 @@
 """WebSocket router + bus broadcaster — `/ws`.
 
-Per Phase 6 design memo §Q3 / §Q4:
-
 - **Cookie-only auth** (no bearer on WS for v1). The handler reads
   `__Host-rp_session` from `websocket.cookies` BEFORE `accept()`;
   invalid → `close(code=4401)`. Locked state → `close(code=4503)`.
@@ -13,8 +11,7 @@ Per Phase 6 design memo §Q3 / §Q4:
   `Queue(maxsize=256)`. On `put_nowait` failure → sets
   `subscriber.overflowed=True`; the WS handler closes the socket
   with code 1011 on the next iteration. We do NOT drop-oldest at
-  the per-client layer — that silently desyncs the client's view
-  (per the design memo).
+  the per-client layer — that silently desyncs the client's view.
 - **Initial state snapshot on connect.** Before forwarding any
   incremental event, the handler sends a synthetic `state.full`
   payload (current RunState + every Target's snapshot +
@@ -22,7 +19,7 @@ Per Phase 6 design memo §Q3 / §Q4:
   resync point.
 
 Wire envelope (`schemas.WsEnvelope`): `{"v": 1, "event": "...",
-"data": {...}}`. Versioned so a Phase-7 frontend pinned to v1 still
+"data": {...}}`. Versioned so a frontend pinned to v1 still
 works after a future shape change.
 """
 
@@ -67,7 +64,7 @@ _logger = structlog.get_logger(__name__)
 router = APIRouter(tags=["ws"])
 
 WS_PER_CLIENT_QUEUE_CAPACITY: Final[int] = 256
-"""Per-client queue cap. Backed by the design memo §Q3 trade-off:
+"""Per-client queue cap. The trade-off:
 larger than this and a slow client holds a long tail; smaller and
 ordinary network jitter triggers spurious overflows. 256 events at
 ~1Hz progress per worker is ~4 minutes of headroom, which is enough
@@ -182,7 +179,7 @@ async def ws_endpoint(websocket: WebSocket) -> None:
     # Verify the cookie directly via the persistence layer rather than
     # constructing a `SessionAuthService` — that would unnecessarily
     # hand the WS path a reference to the login rate-limiter (security
-    # review H-2: a future verify_cookie change that touches the
+    # a future verify_cookie change that touches the
     # limiter could let an unauthenticated WS hammerer DoS legitimate
     # logins).
     from datetime import UTC, datetime
@@ -224,7 +221,7 @@ async def ws_endpoint(websocket: WebSocket) -> None:
     # broadcaster iteration prunes via the unregister path — but the
     # unregister only runs in the `finally` below, so events could
     # pile up in a dead queue between `add` and the exception.
-    # Reviewer H1: reorder accept→register so a failed accept never
+    # Reorder accept→register so a failed accept never
     # leaks a live subscriber.
     await websocket.accept()
     subscriber = WsSubscriber(queue=asyncio.Queue(maxsize=WS_PER_CLIENT_QUEUE_CAPACITY))

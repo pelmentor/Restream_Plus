@@ -128,7 +128,7 @@ class TestApiTokenServiceCreate:
         for dto in items:
             # ApiTokenDTO doesn't have a token_hash field at all.
             assert not hasattr(dto, "token_hash")
-            # But it does expose user_id (Phase 6 closed the deferred gap).
+            # But it does expose user_id (for the bearer-auth path).
             assert dto.user_id == admin_user_id
 
 

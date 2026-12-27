@@ -5,7 +5,7 @@
 # Use this script when bumping NGINX_VERSION in .github/checksums.env to
 # verify the upstream signature out-of-band before committing the new SHA.
 #
-# Per docs/architecture/phase-11-design-memo.md §R-13, the CI gate is the
+# The CI gate is the
 # committed SHA-256 in .github/checksums.env; GPG verification happens once,
 # by a human, at bump time, so the chain of trust starts from a known good
 # release signed by the nginx team.

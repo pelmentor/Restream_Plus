@@ -3,7 +3,7 @@
 # the "ambiguous character" lint file-wide.
 """Canonical username normalization.
 
-Per the Phase 3 security review (sec finding #3): `str.lower()` only
+`str.lower()` only
 ASCII-lowercases, so a locale-aware attacker can submit usernames
 like `ADMİN` (Turkish dotted-I) and `admın` (dotless-i) as
 *different* bucket keys for the rate limiter, and as

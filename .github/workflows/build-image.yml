@@ -6,31 +6,31 @@
 # (attached at build time via docker/build-push-action sbom: true), grype
 # scan, cosign keyless OIDC signature on the merged manifest.
 # Runtime smoke (amd64) verifies /livez before publish; failure blocks
-# publish (R-7 — no :smoke-failed tag).
+# publish (no :smoke-failed tag).
 #
-# DIGEST HANDOFF (C1/H5c fix): per-arch jobs write `${runner.temp}/digests/`
+# DIGEST HANDOFF: per-arch jobs write `${runner.temp}/digests/`
 # and upload as artifacts named `digests-<arch>`; the merge job downloads
 # both, assembling the multi-arch manifest list from the file names. Job
 # `outputs:` blocks are NOT used for digests — they race in matrix legs.
 #
 # Invariants encoded here:
-#   PA-2:  runs on every main commit, no path filter (`:sha-<short>` is bisect anchor).
-#   PA-3:  cancel-in-progress: false (never cancel a mid-flight publish).
-#   PA-7:  ubuntu-24.04 (amd64) + ubuntu-24.04-arm (arm64 native).
-#   PA-9:  per-arch matrix on native runners.
-#   PA-10: per-arch jobs push by digest; merge-manifests assembles tags.
-#   PA-11: per-arch gha cache scopes (no shared scope).
-#   PA-13: pre-build guard fails on empty/malformed checksums (via scripts/load-checksums.sh).
-#   PA-18: cosign keyless OIDC sign of merged manifest.
-#   PA-20: :edge tracks main; :sha-<short> always; :latest NEVER moves here.
-#   PA-21: every published image has :sha-<short>.
-#   PA-22, PA-23: GITHUB_TOKEN only; workflow-level explicit permissions.
-#   PB-9, PB-10: SBOM + SLSA provenance via build-push-action sbom + provenance.
-#   PB-11: grype scan with HIGH+ fixable as block; only-fixed.
-#   PB-13: smoke generates passphrase in-job via openssl; no secrets ref.
-#   PB-14: SOURCE_DATE_EPOCH from commit timestamp + rewrite-timestamp=true.
-#   PA-27: 8 build-time smoke checks per arch.
-#   PA-28: runtime smoke verifies /livez + RTMP + HEALTHCHECK + docker stop -t 30.
+# - runs on every main commit, no path filter (`:sha-<short>` is bisect anchor).
+# - cancel-in-progress: false (never cancel a mid-flight publish).
+# - ubuntu-24.04 (amd64) + ubuntu-24.04-arm (arm64 native).
+# - per-arch matrix on native runners.
+# - per-arch jobs push by digest; merge-manifests assembles tags.
+# - per-arch gha cache scopes (no shared scope).
+# - pre-build guard fails on empty/malformed checksums (via scripts/load-checksums.sh).
+# - cosign keyless OIDC sign of merged manifest.
+# - :edge tracks main; :sha-<short> always; :latest NEVER moves here.
+# - every published image has :sha-<short>.
+# - GITHUB_TOKEN only; workflow-level explicit permissions.
+# - SBOM + SLSA provenance via build-push-action sbom + provenance.
+# - grype scan with HIGH+ fixable as block; only-fixed.
+# - smoke generates passphrase in-job via openssl; no secrets ref.
+# - SOURCE_DATE_EPOCH from commit timestamp + rewrite-timestamp=true.
+# - 8 build-time smoke checks per arch.
+# - runtime smoke verifies /livez + RTMP + HEALTHCHECK + docker stop -t 30.
 
 name: build-image
 
@@ -55,8 +55,8 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # Pre-flight: validate .github/checksums.env via safe parser (H3 sec).
-  # PA-13: every *_SHA256 must be populated + format-valid.
+  # Pre-flight: validate .github/checksums.env via safe parser.
+  # every *_SHA256 must be populated + format-valid.
   # ---------------------------------------------------------------------------
   preflight:
     name: preflight
@@ -78,7 +78,7 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # Build per-arch on native runners, push by-digest only.
-  # Digest exchange via upload-artifact + download-artifact (C1/H5c fix).
+  # Digest exchange via upload-artifact + download-artifact.
   # ---------------------------------------------------------------------------
   build:
     name: build (${{ matrix.arch_tag }})
@@ -117,7 +117,7 @@ jobs:
           context: .
           file: docker/Dockerfile
           platforms: ${{ matrix.platform }}
-          # PB-9 / PB-10: docker/build-push-action's sbom + provenance
+          # docker/build-push-action's sbom + provenance
           # produce per-arch SPDX SBOM + SLSA build provenance attached
           # as OCI artifacts on the registry. The separate anchore/sbom-action
           # in the `scan` job is a syft handoff to grype, NOT the
@@ -139,7 +139,7 @@ jobs:
             S6_OVERLAY_X86_64_SHA256=${{ env.S6_OVERLAY_X86_64_SHA256 }}
             S6_OVERLAY_AARCH64_SHA256=${{ env.S6_OVERLAY_AARCH64_SHA256 }}
 
-      - name: Persist digest as filename for merge job (C1/H5c fix)
+      - name: Persist digest as filename for merge job
         # docker multi-arch cookbook pattern. Filename is the digest minus
         # the sha256: prefix; merge job recombines into sha256:<name>.
         run: |
@@ -160,7 +160,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-      # ---- PA-27 build-time smoke (per-arch image, pull by digest) ----
+      # ---- Build-time smoke (per-arch image, pull by digest) ----
       - name: Pull just-built image by digest
         run: |
           set -euo pipefail
@@ -209,8 +209,8 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # Runtime smoke — amd64 only (native; no qemu cold-argon2id penalty).
-  # PA-28: /livez + RTMP port + HEALTHCHECK + docker stop -t 30.
-  # Failure here BLOCKS publish — no :smoke-failed tag (R-7).
+  # /livez + RTMP port + HEALTHCHECK + docker stop -t 30.
+  # Failure here BLOCKS publish — no :smoke-failed tag.
   # ---------------------------------------------------------------------------
   smoke:
     name: runtime-smoke (amd64)
@@ -243,14 +243,14 @@ jobs:
           docker tag  "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${digest}" runtime-smoke:amd64
 
       - name: Runtime smoke — boot → /livez → RTMP port → docker stop -t 30
-        # M7 sec: $PASS is generated in-job via openssl rand -hex 32. Future
+        # $PASS is generated in-job via openssl rand -hex 32. Future
         # maintainers must NOT add `docker inspect smoke` to debug — env
-        # vars surface verbatim in the Actions log (Phase 10 DA-7).
+        # vars surface verbatim in the Actions log.
         run: |
           set -euo pipefail
           PASS=$(openssl rand -hex 32)
 
-          # M1 code: ensure container is reaped on any exit path so a
+          # Ensure container is reaped on any exit path so a
           # failure mid-flight doesn't leave a zombie blocking re-runs.
           cleanup() {
               docker stop smoke 2>/dev/null || true
@@ -263,7 +263,7 @@ jobs:
               -p 18000:8000 -p 11935:1935 \
               runtime-smoke:amd64
 
-          # PA-28: poll /livez for up to 90 s (HEALTHCHECK --start-period=60s + 30s slack).
+          # poll /livez for up to 90 s (HEALTHCHECK --start-period=60s + 30s slack).
           LIVE=0
           for i in $(seq 1 18); do
               sleep 5
@@ -274,14 +274,14 @@ jobs:
               fi
           done
           if [ "$LIVE" -ne 1 ]; then
-              echo "::error::PA-28: /livez did not return 200 within 90s"
+              echo "::error::/livez did not return 200 within 90s"
               docker logs smoke || true
               exit 1
           fi
 
           # RTMP port reachable
           nc -z 127.0.0.1 11935 || {
-              echo "::error::PA-28: RTMP port 1935 not reachable"
+              echo "::error::RTMP port 1935 not reachable"
               docker logs smoke || true
               exit 1
           }
@@ -289,19 +289,19 @@ jobs:
           # HEALTHCHECK state — never "unhealthy"
           health=$(docker inspect --format='{{.State.Health.Status}}' smoke || echo unknown)
           if [ "$health" = "unhealthy" ]; then
-              echo "::error::PA-28: HEALTHCHECK reports unhealthy"
+              echo "::error::HEALTHCHECK reports unhealthy"
               docker logs smoke || true
               exit 1
           fi
 
-          # PA-28: graceful docker stop -t 30 (Phase 10 I-D4 contract).
+          # graceful docker stop -t 30.
           # Disable trap-based cleanup for the happy path; explicit stop with timing.
           trap - EXIT
           time docker stop -t 30 smoke
           docker rm smoke
 
   # ---------------------------------------------------------------------------
-  # Image scan — grype, HIGH+ fixable as block; PB-11.
+  # Image scan — grype, HIGH+ fixable as block.
   # SBOM here is for grype consumption only — the OCI-attached SBOM is
   # produced by docker/build-push-action `sbom: true` at build time.
   # ---------------------------------------------------------------------------
@@ -367,8 +367,8 @@ jobs:
           "$GRYPE" scan:amd64 --fail-on high --only-fixed -o table || true
 
   # ---------------------------------------------------------------------------
-  # Merge per-arch manifests into the human-readable tags. PA-10, PA-20, PA-21.
-  # Cosign sign the merged manifest list (PA-18).
+  # Merge per-arch manifests into the human-readable tags.
+  # Cosign sign the merged manifest list.
   # Runs only after build + smoke + scan all pass.
   # ---------------------------------------------------------------------------
   merge-and-sign:
@@ -395,7 +395,7 @@ jobs:
           pattern: digests-*
           merge-multiple: true
 
-      # PA-20: :edge on main; :sha-<short> always. NEVER :latest here.
+      # :edge on main; :sha-<short> always. NEVER :latest here.
       - name: docker/metadata-action tags
         id: meta
         uses: docker/metadata-action@030e881283bb7a6894de51c315a6bfe6a94e05cf # v6.0.0
@@ -435,7 +435,7 @@ jobs:
           first_tag=$(echo "${{ steps.meta.outputs.tags }}" | head -n1)
           merged_digest=$(docker buildx imagetools inspect "${first_tag}" --format '{{json .Manifest.Digest}}' | tr -d '"')
 
-          # L2 sec: guard against fragile parsing producing an empty digest.
+          # Guard against fragile parsing producing an empty digest.
           if [ -z "${merged_digest}" ] || ! printf '%s' "${merged_digest}" | grep -qE '^sha256:[a-f0-9]{64}$'; then
               echo "::error::merged digest empty or malformed: '${merged_digest}'"
               exit 1

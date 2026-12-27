@@ -10,7 +10,7 @@ ADR-0005 §"API tokens":
   - HMAC fingerprint stored at `api_tokens.token_hash` (BLOB UNIQUE),
     keyed by `api-token-mac-v1` (ADR-0006 §"Key derivation").
   - Token plaintext is shown to the user **exactly once** at the
-    `/api/security/tokens` UI (Phase 9 builds the
+    `/api/security/tokens` UI (the
     OneTimeRevealBanner) and is never persisted in cleartext.
   - Tokens never expire; the operator revokes them (UI button) by
     setting `revoked_at` rather than deleting the row, so the audit
@@ -21,7 +21,7 @@ ADR-0005 §"API tokens":
     logs, browser referer, shell history).
 
 This module produces business values; the FastAPI surface
-(`app/auth/deps.py`, `app/api/api_tokens_api.py` in Phase 6) speaks
+(`app/auth/deps.py`, `app/api/api_tokens_api.py`) speaks
 HTTP.
 """
 
@@ -71,7 +71,7 @@ spending an HMAC computation."""
 BEARER_AUTHORIZATION_RE: Final[re.Pattern[str]] = re.compile(r"^Bearer +(\S+) *$", re.IGNORECASE)
 """Match `Authorization: Bearer <token>` and capture the token.
 
-Per Phase 3 security review #13: tolerance is tightened from `\\s+` to
+Tolerance is tightened from `\\s+` to
 literal-space `+`. RFC 7230 disallows obs-fold (`\\r\\n `) in modern
 HTTP, and tabs are not idiomatic between an auth scheme and its
 credential. Modern HTTP parsers reject folded headers before they

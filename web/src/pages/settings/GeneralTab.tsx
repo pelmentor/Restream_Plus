@@ -65,7 +65,7 @@ export function GeneralTab(): ReactNode {
     return () => clearInterval(id);
   }, [revealed]);
 
-  // Reviewer M-5: drop the plaintext ingest key on unmount so the
+  // drop the plaintext ingest key on unmount so the
   // React fiber doesn't carry it into post-unmount heap residency.
   useEffect(() => {
     return () => {

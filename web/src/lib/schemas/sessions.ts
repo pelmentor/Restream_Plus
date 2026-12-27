@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { AwareDatetime } from "./_shared";
 
-// HTTP sessions (Phase 9 — GET /api/security/sessions).
+// HTTP sessions (GET /api/security/sessions).
 
 export const HttpSessionView = z.object({
   id_fingerprint: z.string(),
@@ -16,7 +16,7 @@ export type HttpSessionViewT = z.infer<typeof HttpSessionView>;
 
 export const HttpSessionList = z.array(HttpSessionView);
 
-// Run-history (GET /api/sessions — exists since Phase 6).
+// Run-history (GET /api/sessions).
 
 export const RunHistoryItem = z.object({
   id: z.string(),

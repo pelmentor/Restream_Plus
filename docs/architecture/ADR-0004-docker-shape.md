@@ -97,8 +97,7 @@ Multi-stage Dockerfile, three stages:
 ├── logs/
 │   ├── nginx-access.log
 │   ├── nginx-error.log
-│   ├── control-plane.log
-│   └── target-<id>.log
+│   └── control-plane/
 └── tls/                        # optional, if user supplies own cert
     ├── server.crt
     └── server.key
@@ -140,7 +139,7 @@ Multi-stage Dockerfile, three stages:
 ## Open questions / revisit triggers
 
 - If we ever need to scale to multiple nodes (we don't), this whole
-  ADR is wrong — and per F# SA-C.image, the move would be **more than
+  ADR is wrong, and the move would be **more than
   one decision**. The single-image / loopback assumption is wired
   into nginx-rtmp's `allow play 127.0.0.1`, the KEK living in-process
   with the supervisor, and the s6 service topology. Calling this

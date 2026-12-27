@@ -20,7 +20,7 @@ and built-in rehash detection.
 `needs_rehash` lets us migrate to stronger parameters in the future
 without invalidating existing hashes — the next successful login
 triggers a re-hash with the current parameters. Documented but not
-implemented here; Phase 3 (auth) wires it.
+implemented here; the auth layer wires it.
 """
 
 from __future__ import annotations

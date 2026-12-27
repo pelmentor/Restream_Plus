@@ -47,8 +47,8 @@ input is an input bug (e.g., a NULL/empty DB blob), not an auth-tag failure."""
 AAD_CREDENTIAL_STREAM_KEY_V1: bytes = b"credential:stream_key:v1"
 """Type discriminator for stream-key credentials.
 
-The full AAD is `discriminator + salt` (per ADR-0006 amendment after the
-F# BA-4 review): a fixed-string discriminator binds the ciphertext to its
+The full AAD is `discriminator + salt` (per ADR-0006):
+a fixed-string discriminator binds the ciphertext to its
 purpose, and the per-record random salt binds it to its row. Together they
 prevent cross-record ciphertext substitution while staying restore-portable
 (no `target_id` in the AAD, so delete-and-recreate restores still decrypt).

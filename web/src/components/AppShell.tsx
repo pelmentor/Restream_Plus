@@ -25,9 +25,6 @@ const BUILD_SHA: string =
  * - A SEPARATE `aria-live="polite"` page-title announcer; the run-state
  *   badge owns the other live region (one per concern, never two for
  *   the same event — design-system §9).
- * - The run-state badge is a static "OFFLINE" placeholder in Phase 7;
- *   it owns the live region from day one so Phase 8 inherits the
- *   contract.
  */
 export function AppShell(): ReactNode {
   const location = useLocation();
@@ -98,7 +95,7 @@ function AccountMenu(): ReactNode {
   const detailsRef = useRef<HTMLDetailsElement | null>(null);
 
   const logoutMutation = useMutation({
-    // Review M-1: logout handles its own routing; opt out of the bus
+    // logout handles its own routing; opt out of the bus
     // so a 401 (e.g., session already expired server-side) doesn't
     // race onSettled's redirect.
     meta: { silenceGlobalErrors: true },
@@ -148,7 +145,7 @@ function AccountMenu(): ReactNode {
       </summary>
       {/* The wrapping <details> provides native disclosure semantics;
           adding role="menu" without role="menuitem" children would
-          violate ARIA ownership (review H-1). */}
+          violate ARIA ownership. */}
       <div
         className={cn(
           "absolute right-0 mt-2 w-56 rounded-(--radius-md) border border-(--color-border-subtle)",

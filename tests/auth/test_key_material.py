@@ -96,7 +96,7 @@ class TestKeyMaterialUnlock:
     ) -> None:
         """Under READY, unlock() is a no-op regardless of passphrase.
 
-        This is by design (architect Q2): re-derivation is expensive
+        This is by design: re-derivation is expensive
         and pointless when the keys are already cached. The unlock
         endpoint is rate-limited; a probing attacker cannot use this
         to learn the passphrase because no observable side effect

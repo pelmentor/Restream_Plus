@@ -23,12 +23,12 @@ run (audit + status snapshots only — runtime worker status is in-memory and
 broadcast over WebSocket, never persisted).
 
 This is the persistence-choice ADR that ADR-0001 and ADR-0006 were vague
-about. Software Architect review F# SA-B flagged the gap.
+about.
 
 ## Decision
 
 **SQLite via `aiosqlite` with SQLAlchemy 2.x async ORM. Single canonical
-schema, no migrations chain (per Rule №2). WAL mode, `synchronous=NORMAL`.**
+schema, no migrations chain (an old database is refused, not migrated). WAL mode, `synchronous=NORMAL`.**
 
 ### Engine configuration
 
@@ -57,7 +57,7 @@ typical) it is negligible.
 
 ### Schema management — single bring-up, no chained migrations
 
-Per Rule №2 there is no Alembic. The schema lives in **one** file:
+There is no Alembic. The schema lives in **one** file:
 
 ```
 app/db/schema.sql
@@ -73,9 +73,9 @@ On subsequent boots:
 
 1. Read `PRAGMA user_version`.
 2. If it equals the compiled-in `SCHEMA_VERSION_CONSTANT`: proceed.
-3. If lower: **refuse to start with a clear error**. The user upgrades by
-   running an export-then-reimport (see ADR-0006 backup/restore). We do
-   not auto-migrate.
+3. Otherwise: **refuse to start with a clear error**. The user upgrades by
+   starting from an empty data directory and re-entering the
+   configuration (see `docs/ops/upgrade.md`). We do not auto-migrate.
 
 This is the strict reading of "no migration baggage". The cost is that
 schema changes between versions require operator action; the benefit is
@@ -95,19 +95,19 @@ Mounted via the volume. Owned by the container's `restream` uid.
 
 ### Audit log scope
 
-Per F# SA-E.audit, the audit log scope is trimmed from the initial
+The audit log scope is trimmed from the initial
 sprawl to the events that have forensic value:
 
 - Auth events: login success/failure (with IP), session creation/
   revocation, password change, "log out everywhere".
 - Run lifecycle: `run_started`, `run_stopped`, `run_interrupted_recovered`
-  (per F# BA-D1 — see "crash recovery" below).
+ (see "crash recovery" below).
 - Secret lifecycle: target stream key created/modified/cleared, master
   passphrase rotated, API token created/revoked.
 - Worker exceptional events: target entered `failed_open` (circuit
   breaker tripped), target reset by user.
 
-Events that are **not** audited (deliberately — F# SA-E.audit):
+Events that are **not** audited (deliberately):
 
 - Every CRUD on targets / settings. The current state of the row is
   authoritative; an audit trail of every label edit is noise.
@@ -115,7 +115,7 @@ Events that are **not** audited (deliberately — F# SA-E.audit):
 - Successful publishes / disconnects from OBS. nginx access log has
   this if needed; we don't duplicate.
 
-### Crash recovery — interrupted sessions (F# BA-D1)
+### Crash recovery — interrupted sessions
 
 On boot, if the most recent `sessions_history` row has `ended_at IS NULL`:
 
@@ -138,7 +138,7 @@ in the audit log, not a silent inconsistency.
 - WAL means readers and writers don't block each other under our load.
 
 **Harder:**
-- Schema changes between versions are an export/import for the user. The README and `docs/ops/upgrade.md` (to write later) must spell this out, and the version-bump process for maintainers is "bump `SCHEMA_VERSION_CONSTANT`, write export+reimport notes."
+- Schema changes between versions mean the user starts from an empty database and enters the configuration again. The README and `docs/ops/upgrade.md` must spell this out, and the version-bump process for maintainers is "bump `SCHEMA_VERSION`, write the upgrade notes."
 - Single writer means we cannot fan out to multiple control-plane processes. Not in scope; if it ever is, ADR-0007 is replaced, not amended.
 
 **Rejected alternatives:**
@@ -147,7 +147,7 @@ in the audit log, not a silent inconsistency.
 - **DuckDB** — analytical engine, not OLTP. Wrong tool.
 - **JSON/TOML files on disk** — loses ACID, loses indexing, loses concurrent-read safety. Tempting for simplicity, wrong for correctness.
 - **Sqlcipher** — see ADR-0006. We encrypt at the field level for secrets and leave the rest in cleartext.
-- **Alembic-style migrations chain** — explicitly forbidden by Rule №2.
+- **Alembic-style migrations chain** — rejected: a database of another version is refused, not migrated.
 
 ## Open questions / revisit triggers
 

@@ -34,7 +34,7 @@ its application block. Add one push line per target, reload nginx, done.
 - ❌ Cannot pass per-target ffmpeg options (e.g., `-flvflags no_duration_
   filesize` for VK quirks, see ADR-0003-research-notes).
 
-This is the "quick" choice. Per RULE №1 it is rejected.
+This is the "quick" choice. It is rejected: it does not give per-target control.
 
 ### Pattern B — nginx-rtmp `exec_push` (spawn ffmpeg per target)
 
@@ -106,7 +106,7 @@ sole supervisor of per-target Workers. The Worker abstraction (ADR-0008)
 separates the lifecycle/state-machine concern from the concrete
 implementation (`FFmpegWorker` for v1).**
 
-### State naming (per F# SA-A2)
+### State naming
 
 Three distinct state types, kept at distinct layers and never collapsed:
 
@@ -131,7 +131,7 @@ Three distinct state types, kept at distinct layers and never collapsed:
    * → error  (on unrecoverable failure; user must clear it)
 ```
 
-- `armed` (NEW per F# UX-B.armed): START succeeded, workers spawned and
+- `armed`: START succeeded, workers spawned and
   waiting for the loopback RTMP pull to deliver frames. OBS is not
   publishing yet. UI shows "Waiting for OBS to start streaming".
 - `live`: OBS is publishing and at least one Target has at least one
@@ -151,7 +151,7 @@ Three distinct state types, kept at distinct layers and never collapsed:
                           stopping ──▶ idle
 ```
 
-- `failed_open` (NEW per F# BA-D3 circuit breaker): after N (configurable,
+- `failed_open`: after N (configurable,
   default 30) failed reconnect attempts within a 5-minute window, the
   Worker stops auto-retrying and surfaces a hard error in the UI. The
   user can click "Retry now" to push it back through `starting`. This
@@ -165,14 +165,14 @@ The concrete argv for `FFmpegWorker` lives in ADR-0008 §"Server-computed
 args". Key points:
 
 - Args are *locked*: server-computed from a typed struct. No user
-  override for codec / encode / container flags (F# SA-E.locked-args).
+  override for codec / encode / container flags.
 - Buffer flags spec'd: `-rtmp_buffer 100 -fflags +nobuffer -flags
-  low_delay -flush_packets 1` (F# SA-E.buf). Each Worker has its own
+  low_delay -flush_packets 1`. Each Worker has its own
   loopback pull session; one slow target does not affect others.
 - Stderr passes through the `RedactionSink` (ADR-0008 §"log-redaction
   sink") before being written to disk or surfaced to the UI.
 
-### Target-level health aggregation (per F# BA-5)
+### Target-level health aggregation
 
 A `Target` may own 1..N Workers (see ADR-0008 §"WorkerSet"). The
 Dashboard subscribes to *target-level* health, computed per-type:
@@ -194,7 +194,7 @@ aggregator transforms those into target-level events for the WebSocket.
 rtmp {
     # Access log goes to a sink that strips the URL path under /live/.
     # The redaction is enforced in the nginx access_log format; see
-    # docker/nginx.conf for the live config. Per F# BA-1, we accept the
+    # docker/nginx.conf for the live config. We accept the
     # stable ingest key but tighten EVERY log channel.
     access_log /data/logs/nginx-access.log redacted;
     error_log  /data/logs/nginx-error.log warn;
@@ -220,7 +220,7 @@ rtmp {
             idle_streams off;
             wait_key on;                # don't deliver until a keyframe
 
-            # Per F# SA-E.dup: reject a second concurrent publish on the
+            # Reject a second concurrent publish on the
             # same name. nginx-rtmp has the `drop_idle_publisher` and
             # bookkeeping for active publishes; the control plane also
             # rejects in `on_publish` if it sees an active session for
@@ -231,11 +231,10 @@ rtmp {
 }
 ```
 
-### Ingest credential threat model (per F# BA-1)
+### Ingest credential threat model
 
 The ingest credential is the stream name (`<ingest-key>`). It is stable
-by design — OBS users save it once and re-use it. Backend Architect
-review flagged that it travels through several channels:
+by design — OBS users save it once and re-use it. It travels through several channels:
 
 1. **nginx access log** — mitigated by the `redacted` log format that
    strips the URL path under `/live/`.
@@ -253,11 +252,11 @@ review flagged that it travels through several channels:
    recommended path for users who push from a different host.
 
 The *rejected* alternative was rotating the stream name with an HMAC
-token (Backend Architect §B.1). The new value would travel in the
+token. The new value would travel in the
 same channels, breaking OBS UX without changing the underlying
 threat. Log discipline + RTMPS is the proper fix.
 
-### Reconnect policy + circuit breaker (F# BA-D3)
+### Reconnect policy + circuit breaker
 
 When a Worker's underlying process exits non-zero while the RunState is
 `live` or `armed`:
@@ -278,7 +277,7 @@ This prevents us from hammering a target platform indefinitely and
 earning rate-limits or IP bans that would affect other targets sharing
 the egress.
 
-### Concurrency, backpressure, and event loop split (F# BA-2)
+### Concurrency, backpressure, and event loop split
 
 The control plane runs **two top-level asyncio `TaskGroup`s**, with a
 bounded queue between them:
@@ -304,7 +303,7 @@ The two groups still share the asyncio event loop (one process, one
 loop), but the bounded queue is the contract that prevents one group
 from starving the other.
 
-### Hard kill (F# BA-2b shutdown hook)
+### Hard kill
 
 On SIGTERM to the control plane (s6 shutdown, or container stop), the
 shutdown choreography is wrapped in `try`/`finally` semantics so that
@@ -349,9 +348,9 @@ not guarantee parent-death signals. We do it explicitly.
   queue, drop-oldest, surface in `/readyz`) is small enough to fit on
   one page.
 - Logging: ffmpeg stderr is verbose AND can leak keys. We pipe it
-  through `RedactionSink` (ADR-0008) into per-target rotating log
-  files at `/data/logs/target-<id>.log`, and surface only a
-  structured summary on the WebSocket.
+  through `RedactionSink` (ADR-0008) into an in-memory ring per worker
+  (shown in the panel) and into the container log. There are no
+  per-target log files.
 - Ingest key handling: discussed in the threat-model subsection
   above. Logs are redacted; LAN encryption is via future RTMPS.
 
@@ -372,6 +371,6 @@ not guarantee parent-death signals. We do it explicitly.
   broadcaster on the deque. The cheap fix is to introduce a fan-in
   layer (the bus drains once, broadcasts to N internal subscribers),
   or to push `HostStatsEvent` to both via a tee. Capture the
-  ADR-amend at that point so the next architect doesn't rediscover
+  ADR-amend at that point so the next person doesn't rediscover
   the single-drainer invariant. (Added 2026-05-17 after the live-stats
   feature review surfaced it.)

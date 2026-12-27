@@ -1,10 +1,10 @@
 -- Restream_Plus canonical SQLite schema.
 --
 -- This file is the SINGLE SOURCE OF TRUTH for the persistence layout.
--- Per ADR-0007 (and Rule №2 — no migration baggage) there is no
+-- Per ADR-0007 there is no
 -- migrations chain. On every shape change, bump SCHEMA_VERSION in
--- app/db/schema_init.py and document the export → reimport procedure
--- in docs/ops/upgrade.md (Phase 12). schema_init refuses to start when
+-- app/db/schema_init.py and document what the operator re-enters
+-- in docs/ops/upgrade.md. schema_init refuses to start when
 -- the on-disk PRAGMA user_version is below the compiled-in constant.
 --
 -- All tables are STRICT (SQLite 3.37+). Timestamps are INTEGER epoch
@@ -46,8 +46,8 @@ CREATE INDEX idx_sessions_expires_at ON sessions(expires_at);
 
 CREATE TABLE api_tokens (
     id              TEXT    PRIMARY KEY,
-    -- Owner FK. Phase-6 closes a Phase-3-deferred gap: the bearer auth
-    -- path used to hardcode "admin" to identify the owner because no
+    -- Owner FK. The bearer auth
+    -- path does not hardcode "admin" to identify the owner because no
     -- link existed. The FK + CASCADE means revoking a user (if multi-user
     -- ever lands) cleans their tokens automatically.
     user_id         TEXT    NOT NULL REFERENCES users(id) ON DELETE CASCADE,

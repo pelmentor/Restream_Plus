@@ -21,7 +21,7 @@ export interface UseTargetsResult {
  * (per-target snapshot). Returns one merged object per target so tile
  * components can read both halves from a single source.
  *
- * Reviewer H-2: `queryClient.getQueryData` inside `useMemo` does NOT
+ * `queryClient.getQueryData` inside `useMemo` does NOT
  * re-run when the WS patches the snapshot cache (queryClient identity
  * is stable). Use a sibling `useQuery` against the same key — TanStack
  * dedupes the queryFn against `useRunState`'s call (both have

@@ -14,7 +14,7 @@
  *
  * Listeners:
  *   - `prefers-color-scheme` change → notify subscribers when in
- *     `system` mode, so JS consumers (Phase 8 sparkline) re-read tokens.
+ *     `system` mode, so JS consumers (the sparkline) re-read tokens.
  *   - `storage` event → cross-tab sync (single-admin appliance, but
  *     two-tab edit + dashboard is a real workflow).
  */

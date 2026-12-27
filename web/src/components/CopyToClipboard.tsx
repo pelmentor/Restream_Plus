@@ -13,14 +13,14 @@ export interface CopyToClipboardProps {
 }
 
 /**
- * Design-system §6.11 + phase-9-design-memo §D2.
+ * Design-system §6.11.
  *
  * idle → copying → copied (1500 ms) → idle
  *                 └fail──▶ failed (3000 ms) ─▶ idle
  *
  * Inline `<span aria-live="polite" class="sr-only">` per instance for
  * the local "Copied" / "Copy failed" announcement — the one allowed
- * exception to "page-scoped only" (phase-9-design-memo §E note 1.iv).
+ * exception to "page-scoped only".
  */
 export function CopyToClipboard(props: CopyToClipboardProps): ReactNode {
   const { value, variant = "inline", label } = props;

@@ -1,6 +1,6 @@
 """Error code constants and exception → HTTPException handlers.
 
-Per the Phase 6 design memo §Q10: the wire shape is the Starlette
+The wire shape is the Starlette
 default `{"detail": "<code>"}` for application errors and the FastAPI
 default `{"detail": [{...validation errors...}]}` for 422. A custom
 envelope would force every handler through a single dispatch path
@@ -36,7 +36,7 @@ class ErrorCode(StrEnum):
 
     Extending this enum is the canonical way to introduce a new
     failure mode. The wire value is stable — frontend pins these
-    strings in `web/src/messages.ts` (Phase 7) to render localized
+    strings in `web/src/messages.ts` to render localized
     copy. A rename here is a frontend-breaking change.
     """
 
@@ -70,7 +70,7 @@ class ErrorCode(StrEnum):
     # API tokens
     API_TOKEN_NOT_FOUND = "api_token_not_found"  # noqa: S105
 
-    # Phase 9 — credentials reveal, passphrase rotate, sessions
+    # Credentials reveal, passphrase rotate, sessions
     CREDENTIAL_NOT_FOUND = "credential_not_found"
     NEW_PASSPHRASE_TOO_WEAK = "new_passphrase_too_weak"  # noqa: S105 — error code value
     SAME_PASSPHRASE = "same_passphrase"  # noqa: S105 — error code value
@@ -83,8 +83,8 @@ class ErrorCode(StrEnum):
     BAD_REQUEST = "bad_request"
 
 
-# Frozen tuple form for the test that pins the Phase 6 shipping set.
-# Codes added by future phases append to this; renames break the
+# Frozen tuple form for the test that pins the shipped set.
+# Codes added by later changes append to this; renames break the
 # frontend contract and are caught by `tests/api/test_errors.py`.
 ERROR_CODES: tuple[str, ...] = tuple(c.value for c in ErrorCode)
 

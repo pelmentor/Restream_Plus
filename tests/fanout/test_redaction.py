@@ -129,7 +129,7 @@ class TestOverflow:
         assert REDACTION_PLACEHOLDER in joined
 
     def test_url_straddles_force_split_boundary_is_redacted(self) -> None:
-        """Regression for post-Phase-5 review H3: a URL that straddles
+        """Regression: a URL that straddles
         the MAX_LINE_LEN cap must NOT leak its second half across the
         forced split. The bridge logic in feed() emits the redacted
         URL across two chunks (placeholder may split, but the
@@ -233,7 +233,7 @@ class TestProperty:
         url_offset: int,
         suffix_len: int,
     ) -> None:
-        """Post-Phase-5 review M1 fix: extend the property test to cover
+        """Extend the property test to cover
         the force-split path. URL placed at random positions in a
         payload that exceeds the cap; key must never appear in output."""
         url = f"rtmp://platform.example/app/{key}"

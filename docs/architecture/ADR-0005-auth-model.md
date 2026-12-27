@@ -14,7 +14,7 @@ own machine or a small VPS. There is no need (and explicit rejection in
 system-overview.md §1) for multi-user accounts, federated identity, or
 role-based access control.
 
-The non-negotiables (drawn from the backend-architect prompt: defense in
+The non-negotiables (defense in
 depth, encryption in transit, secure auth that doesn't fall to common
 vulnerabilities):
 
@@ -136,8 +136,7 @@ rate-limit every request as `127.0.0.1` — annoying but safe — instead
 of trusting forged headers from the public internet.
 
 Tracked **in-memory** (sliding window). The product is single-user
-and single-machine, so memory is fine — no Redis. Per Backend
-Architect review F# BA-3: this state is **volatile**. On control-plane
+and single-machine, so memory is fine — no Redis. This state is **volatile**. On control-plane
 restart (s6), the rate-limit window resets. We accept this trade
 explicitly — persisting the counter would mean a write per failed
 login, which is its own attack surface, and the worst-case is one
@@ -160,8 +159,7 @@ process memory; a stolen DB backup yields fingerprints, not cookie
 values that can be reversed without the key. The lookup + update is
 one indexed UPDATE per request, which SQLite under WAL handles
 trivially at our scale (≤ a few hundred req/s worst-case). There is
-no in-memory session cache — Software Architect review F# SA-E.cache
-flagged that as premature optimization. SQLite handles per-request
+no in-memory session cache — that would be premature optimization. SQLite handles per-request
 reads on a Raspberry Pi without a cache; we are not the first user it
 has.
 

@@ -123,7 +123,7 @@ class TestEmptyURL:
 
 
 class TestSchemeGuard:
-    """Post-Phase-5 review M4: guard against argv injection via a
+    """Guard against argv injection via a
     user-supplied target URL that starts with `-`. ffmpeg would
     otherwise interpret the URL as a flag rather than an output."""
 

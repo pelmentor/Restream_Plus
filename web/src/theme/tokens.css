@@ -10,10 +10,9 @@
  * them inside re-registers tokens and breaks the generator.
  *
  * Colours follow the WCAG-AA-verified palette from
- * docs/ui/design-system.md §1. The Phase-7 deviation from §1 is the
+ * docs/ui/design-system.md §1. The deviation from §1 is the
  * SOURCE FORM (full `hsl(...)` values here vs raw HSL components in
- * the doc) — same colours, lets v4 auto-generate utilities. Logged in
- * docs/architecture/phase-7-design-memo.md §D.
+ * the doc) — same colours, lets v4 auto-generate utilities. 
  */
 
 @theme {
@@ -47,8 +46,7 @@
   --color-info-faint:     hsl(220 100% 96%);
 
   /* ---------- Typography (platform fallback — v1 ships without
-       self-hosted Inter/JetBrains Mono per phase-7-design-memo §D /
-       follow-up N) ---------- */
+       self-hosted Inter/JetBrains Mono) ---------- */
   --font-sans: system-ui, -apple-system, "Segoe UI", "Inter Variable",
                "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, "JetBrains Mono Variable", "Cascadia Code",
@@ -92,7 +90,7 @@
   --shadow-sm: 0 2px 4px  rgb(0 0 0 / 0.08);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.10);
   --shadow-lg: 0 12px 28px rgb(0 0 0 / 0.16);
-  /* Phase 9: dedicated drop for inline popconfirm + account dropdowns —
+  /* Dedicated drop for inline popconfirm + account dropdowns —
      stronger than card-lift, lighter than full dialog. */
   --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 4px rgb(0 0 0 / 0.06);
 
@@ -167,7 +165,7 @@
 /*
  * Global focus ring per design-system.md §9.
  * 2 px outline at accent; 2 px offset.
- * The accent-faint fallback (F# UI-E.focus-ring): when the focused
+ * The accent-faint fallback: when the focused
  * element's background is --color-accent-faint, swap the ring colour
  * to --color-fg-strong so contrast holds.
  */
@@ -244,7 +242,7 @@
 }
 
 /*
- * Phase 8: badge live-dot pulse — design-system §6.2 (1.5s opacity
+ * Badge live-dot pulse — design-system §6.2 (1.5s opacity
  * cycle on the live RunState dot).
  */
 @keyframes badge-live-pulse {
@@ -266,7 +264,7 @@
   /*
    * Spinners are liveness signals (work-in-progress), NOT decorative
    * motion. Stopping them implies the process froze. Carve out an
-   * exception per phase-8-design-memo §V — WCAG 2.3.3 covers
+   * exception — WCAG 2.3.3 covers
    * decorative motion, not progress indicators.
    */
   .animate-spin {

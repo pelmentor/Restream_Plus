@@ -12,7 +12,7 @@ export interface SettingsSectionProps {
 
 /**
  * The shared section-card pattern used inside every tab.
- * UI Designer §B.
+ * 
  */
 export function SettingsSection(props: SettingsSectionProps): ReactNode {
   const { title, intro, children, footer, id } = props;

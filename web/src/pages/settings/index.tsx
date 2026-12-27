@@ -1,6 +1,6 @@
 /**
  * Lazy-loaded entry for `/settings/*`. The router imports this default
- * export as ONE chunk (phase-9-design-memo §B / §U.17).
+ * export as ONE chunk.
  */
 import { type ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";

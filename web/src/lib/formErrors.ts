@@ -1,5 +1,5 @@
 /**
- * ApiError → react-hook-form field-error mapping (Phase 9).
+ * ApiError → react-hook-form field-error mapping.
  *
  * Pydantic 422 envelopes carry `detail: [{loc:[…], msg, type}]`. We
  * translate field-level errors into RHF's `setError` so they render

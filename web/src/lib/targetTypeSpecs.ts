@@ -6,9 +6,9 @@
  * free-text URL only. Backend is the canonical source of truth for
  * validation; this file is UX convenience for the preset picker.
  *
- * Per phase-9-design-memo §H: YouTube backup-ingest as a frontend
- * toggle is OUT of Phase 9 (worker model can't express "one target,
- * two workers" yet — Phase 10 ADR).
+ * YouTube backup-ingest as a frontend
+ * toggle is not offered (worker model can't express "one target,
+ * two workers" yet).
  */
 
 import type { TargetTypeT } from "./schemas/targets";

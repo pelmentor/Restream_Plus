@@ -264,7 +264,7 @@ class TestExtractClientIp:
         )
 
     def test_bare_ipv6_without_port_preserved(self) -> None:
-        """Per Phase 3 sec review #2: a parseable bare IPv6 must
+        """A parseable bare IPv6 must
         round-trip unchanged. The previous `count(":") == 1` rule
         worked for canonical IPv6 only by accident (multiple colons
         → unchanged → OK). The new rule parses first via

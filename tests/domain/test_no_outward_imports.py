@@ -1,6 +1,6 @@
 """Static guard: domain layer must not import from outer layers.
 
-The domain owes the supervisor (Phase 5) and HTTP (Phase 6) its
+The domain owes the supervisor and HTTP its
 primitives, but it must remain a pure-Python island. AST-scan every
 module under app/domain/ and reject forbidden imports. This is the
 mechanical enforcement of the layered-architecture rule documented in

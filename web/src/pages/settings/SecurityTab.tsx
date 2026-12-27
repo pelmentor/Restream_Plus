@@ -81,7 +81,7 @@ function ChangePasswordSection(): ReactNode {
     } catch (e) {
       if (e instanceof ApiError && e.message === REPROMPT_CANCELLED) return;
       const err = e as ApiError;
-      // Match on err.code (reviewer M-3): `silenceGlobalErrors:true`
+      // Match on err.code: `silenceGlobalErrors:true`
       // means a session-expired 401 (`unauthorized`) lands here too,
       // and we should NOT surface it as "wrong password" — instead let
       // the global flow handle it.

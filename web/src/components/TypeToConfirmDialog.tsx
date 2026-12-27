@@ -18,8 +18,7 @@ export interface TypeToConfirmDialogProps {
 }
 
 /**
- * Type-to-confirm dialog (Radix Dialog modal). Design-system §6.13 +
- * phase-9-design-memo §D3.b.
+ * Type-to-confirm dialog (Radix Dialog modal). Design-system §6.13.
  *
  * Confirm button disabled until typed === phrase exactly (case-sensitive).
  * Dialog-scoped `aria-live="polite"` region announces "X of N characters
@@ -73,7 +72,7 @@ export function TypeToConfirmDialog(
         <Dialog.Content
           onOpenAutoFocus={(e) => {
             e.preventDefault();
-            // Focus the input — UX Designer §D3.b override.
+            // Focus the input.
             const el = document.getElementById("ttc-input");
             if (el) (el as HTMLInputElement).focus();
           }}

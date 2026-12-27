@@ -1,6 +1,6 @@
 """Run control: /api/run/start, /api/run/stop, /api/run/state.
 
-Per Phase 6 design memo §Q11: start/stop are **async (202 Accepted)**
+Start/stop are **async (202 Accepted)**
 — the supervisor call is scheduled as a fire-and-forget task tracked
 in `app.state.supervisor_tasks`. The client watches the WS for the
 `run.state.changed` event to see the transition complete.
@@ -82,7 +82,7 @@ async def get_state(
 ) -> RunStateView:
     # Read-only projection from the supervisor's in-memory state.
     # `dropped_total` comes from the lifespan-attached EventBus directly
-    # (security/code review M-5: do not reach into supervisor._bus —
+    # (do not reach into supervisor._bus —
     # that's a private attribute the supervisor uses for its own
     # bookkeeping and is None until `supervisor.run()` is awaited).
     targets = supervisor.targets()
@@ -114,12 +114,11 @@ async def start_run(
     previous = supervisor.run_state()
     if not is_legal(previous, RunAction.START_REQUESTED):
         raise http_exception(ErrorCode.ILLEGAL_RUN_STATE, status.HTTP_409_CONFLICT)
-    # Phase 9 — rotate-passphrase holds `state.rotation_lock` for the
+    # Rotate-passphrase holds `state.rotation_lock` for the
     # duration of the re-wrap. A concurrent START in that window would
     # spawn workers that hold OLD `DerivedKeys` while the rotation
     # re-keys credentials underneath them. Refuse with 409 RUN_ACTIVE
-    # (the canonical "stop the stream first" code; phase-9-design-memo
-    # §I.3 step 2).
+    # (the canonical "stop the stream first" code).
     if state.rotation_lock.locked():
         raise http_exception(ErrorCode.RUN_ACTIVE, status.HTTP_409_CONFLICT)
     _spawn_supervisor_task(request, supervisor.start_run(), name="run-start")

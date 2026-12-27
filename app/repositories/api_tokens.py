@@ -2,7 +2,7 @@
 
 Stores HMAC fingerprints of bearer-tokens per ADR-0005. The bearer
 value itself is shown to the user exactly once (the `OneTimeRevealBanner`
-UI in Phase 9) and never persisted.
+UI) and never persisted.
 
 DTOs never include the `token_hash` column — listing tokens for the
 Settings UI shows only label/last_used metadata, not anything that
@@ -31,8 +31,8 @@ class ApiTokenDTO(BaseModel):
     """Metadata DTO. `token_hash` is intentionally NOT exposed.
 
     `user_id` IS exposed because `get_current_user_via_bearer` needs it
-    to load the owner without the hardcoded "admin" lookup the Phase 3
-    deferred gap left behind. Owner identity is not a secret in a
+    to load the owner without the hardcoded "admin" lookup an earlier
+    version used. Owner identity is not a secret in a
     single-user app and is already implied by the auth artefact itself.
     """
 
@@ -103,7 +103,7 @@ class ApiTokensRepository:
         return [ApiTokenDTO.model_validate(row) for row in result.scalars().all()]
 
     async def delete_all(self) -> int:
-        """Bulk-delete every api_token row (Phase 9 rotate-passphrase).
+        """Bulk-delete every api_token row (rotate-passphrase).
 
         Hard DELETE (not revoke) because re-keying is impossible — the
         `token_hash` is an HMAC of the bearer plaintext under the OLD

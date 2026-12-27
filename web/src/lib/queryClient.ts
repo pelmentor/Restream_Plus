@@ -34,7 +34,7 @@ const defaults: DefaultOptions = {
  * the top-level App subscriber sees errors from queries the user
  * never directly initiated (background refetches, dependent queries).
  *
- * Per review M-1: `apiFetch`'s own `silenceGlobalErrors` flag only
+ * `apiFetch`'s own `silenceGlobalErrors` flag only
  * suppresses its direct emit; without a guard here the MutationCache
  * would re-broadcast and race the inline handler. Mutations / queries
  * that handle their own errors set `meta: { silenceGlobalErrors: true }`

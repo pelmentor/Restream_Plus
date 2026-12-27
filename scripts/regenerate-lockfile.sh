@@ -30,7 +30,7 @@ fi
 # different lockfile output (sort orders, hash sets), causing the
 # `backend-lockfile` CI job to flag benign tool-version differences as
 # real drift. Match the pin to the `astral-sh/setup-uv` step in
-# .github/workflows/ci.yml (M3 code-reviewer).
+# .github/workflows/ci.yml.
 actual_uv=$(uv --version 2>/dev/null | awk '{print $2}' || echo unknown)
 if [ "${actual_uv}" != "${UV_VERSION}" ]; then
     echo "ERROR: uv ${UV_VERSION} required for reproducible lockfile generation, got ${actual_uv}." >&2

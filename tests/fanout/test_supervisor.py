@@ -292,7 +292,7 @@ class TestPublishesEvents:
 
 
 class TestRunStateChangedAt:
-    """Phase 8 §A: supervisor tracks the wall-clock of the last transition."""
+    """The supervisor tracks the wall-clock of the last transition."""
 
     async def test_starts_none_and_bumps_on_first_transition(
         self,

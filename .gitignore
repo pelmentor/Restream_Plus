@@ -2,7 +2,7 @@
 # because these names (lib/, var/, build/, dist/, etc.) ALSO appear in
 # legitimate frontend paths (e.g., web/src/lib/, web/dist/). Without the
 # anchor, `lib/` would silently swallow the entire web/src/lib/ source
-# tree — discovered in Phase 11 first-push fallout. Path-specific
+# tree (this happened on the first push). Path-specific
 # overrides for the frontend appear below.
 __pycache__/
 *.py[cod]
@@ -80,3 +80,8 @@ npm-debug.log*
 *.tar
 *.tar.gz
 docker-image-*.tar
+
+# Assistant files and private notes
+CLAUDE.md
+.claude/
+notes/

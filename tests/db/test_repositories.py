@@ -196,7 +196,7 @@ class TestApiTokensRepository:
 
     @pytest.mark.asyncio
     async def test_cascade_delete_on_user_removal(self, session: AsyncSession) -> None:
-        """Phase 6: deleting a user CASCADEs their api_tokens.
+        """Deleting a user CASCADEs their api_tokens.
 
         Exercises the FK + ON DELETE CASCADE invariant added to the
         api_tokens table.

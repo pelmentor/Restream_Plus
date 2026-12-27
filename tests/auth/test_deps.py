@@ -275,7 +275,7 @@ class TestRequireAuthenticated:
         )
         assert r.status_code == 200
         body = r.json()
-        # Phase 6 closed the deferred gap: the bearer-auth path now loads
+        # The bearer-auth path now loads
         # the user via `token_dto.user_id`, not a hardcoded "admin"
         # lookup. We assert the username and via on the response, AND
         # implicitly assert the FK-driven path works at all by getting 200.
@@ -289,7 +289,7 @@ class TestRequireAuthenticated:
         auth_state: AuthState,
         admin_user_id: str,
     ) -> None:
-        """Phase 6: bearer auth resolves the owner via the FK.
+        """Bearer auth resolves the owner via the FK.
 
         If the owning user is somehow missing (corrupted state — the
         ON DELETE CASCADE makes this unreachable via the normal API

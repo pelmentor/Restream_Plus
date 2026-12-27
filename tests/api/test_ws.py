@@ -55,7 +55,7 @@ async def test_ws_authenticated_connect_receives_state_full(
         assert initial["data"]["run_state"] == RunState.OFFLINE.value
         assert initial["data"]["targets"] == []
         assert initial["data"]["dropped_total"] == 0
-        # Phase 8 §A: field present, None on cold-boot.
+        # field present, None on cold-boot.
         assert "run_state_changed_at" in initial["data"]
         assert initial["data"]["run_state_changed_at"] is None
 

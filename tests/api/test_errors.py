@@ -1,8 +1,8 @@
 """Pin the error-code wire contract.
 
-The frontend (Phase 7) treats every `ErrorCode` value as a stable
+The frontend treats every `ErrorCode` value as a stable
 string — a rename here is a breaking change. The test enumerates
-the codes Phase 6 ships with so a `git log -p` on a rename PR
+the codes the API ships with so a `git log -p` on a rename PR
 surfaces the change at review time.
 """
 
@@ -19,7 +19,7 @@ from app.domain.run_state import RunAction, RunState
 from fastapi import FastAPI, status
 from fastapi.testclient import TestClient
 
-PHASE_6_CODES_FROZEN: frozenset[str] = frozenset(
+FROZEN_ERROR_CODES: frozenset[str] = frozenset(
     {
         "service_locked",
         "service_unlocking",
@@ -42,7 +42,7 @@ PHASE_6_CODES_FROZEN: frozenset[str] = frozenset(
         "auth_state_not_initialised",
         "not_found",
         "bad_request",
-        # Phase 9 additions — see phase-9-design-memo §K. Renames here
+        # Settings additions. Renames here
         # are frontend-breaking; new codes append.
         "credential_not_found",
         "new_passphrase_too_weak",
@@ -51,26 +51,26 @@ PHASE_6_CODES_FROZEN: frozenset[str] = frozenset(
         "session_not_found",
     }
 )
-"""The shipping set of stable error codes through Phase 9. New codes
+"""The shipping set of stable error codes. New codes
 append; renames break the frontend's `messages.ts` mapping. The frozen
 set is declared in the test (not imported from `app/api/errors.py`) so
 an accidental rename in the source flips the test at PR time."""
 
 
 def test_error_codes_contract_is_pinned() -> None:
-    """Asserts every Phase 6 wire code is present and no extras leaked.
+    """Asserts every wire code is present and no extras leaked.
 
-    Add a NEW code? Update `PHASE_6_CODES_FROZEN` in this test (and
-    document the addition in the Phase 6 §"what landed" docs). Rename
+    Add a NEW code? Update `FROZEN_ERROR_CODES` in this test (and
+    document the addition in the PR description). Rename
     a code? Same — but flag the frontend break in the PR description.
     """
     actual = frozenset(ERROR_CODES)
-    extra = actual - PHASE_6_CODES_FROZEN
-    missing = PHASE_6_CODES_FROZEN - actual
+    extra = actual - FROZEN_ERROR_CODES
+    missing = FROZEN_ERROR_CODES - actual
     assert not missing, f"frozen codes missing from ErrorCode enum: {sorted(missing)}"
     assert (
         not extra
-    ), f"new codes added to ErrorCode without updating PHASE_6_CODES_FROZEN: {sorted(extra)}"
+    ), f"new codes added to ErrorCode without updating FROZEN_ERROR_CODES: {sorted(extra)}"
 
 
 def test_error_code_values_unique() -> None:

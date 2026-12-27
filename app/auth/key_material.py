@@ -1,7 +1,6 @@
 """Process-wide root-of-trust for derived encryption keys.
 
-Per the Backend Architect memo for Phase 3 (Rule No.3 ideation):
-this service is the load-bearing decision of the auth phase. Every
+This service is the load-bearing decision of authentication. Every
 authenticated handler, cookie verification, API-token verification,
 and stream-key encryption depends on whether the master passphrase
 has been turned into derived keys yet. ADR-0005 §"Boot-time KEK
@@ -207,7 +206,7 @@ class KeyMaterial:
         """Constant-time check: does `passphrase` derive the same
         `DerivedKeys` we hold in memory?
 
-        Used by `POST /api/security/rotate-passphrase` (Phase 9) as the
+        Used by `POST /api/security/rotate-passphrase` as the
         operator's second knowledge proof — the AuthReprompt grant
         proves they know the admin password (ADR-0005), this proves
         they know the master passphrase (ADR-0006). They are
@@ -270,7 +269,7 @@ class KeyMaterial:
         Runs in a worker thread (via `asyncio.to_thread`) so the
         ~hundred-millisecond Argon2 pass does not block the event loop.
 
-        Memory hygiene (Phase 3 security review #11): the
+        Memory hygiene: the
         `passphrase.encode("utf-8")` step would normally produce an
         immutable `bytes` copy of the passphrase plaintext that survives
         until garbage collection. We use a `bytearray` instead so we

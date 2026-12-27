@@ -4,9 +4,9 @@
  *
  * Reads every JS + CSS file under dist/assets/, gzips each in-memory,
  * sums the bytes. Fails (exit 1) if the total exceeds the budget set
- * in ADR-0002 / docs/CODE_PLAN.md Phase 7 acceptance criteria.
+ * in ADR-0002.
  *
- * Phase 11 CI inherits this guard for free via `npm run build`.
+ * CI inherits this guard for free via `npm run build`.
  */
 
 import { gzipSync } from "node:zlib";

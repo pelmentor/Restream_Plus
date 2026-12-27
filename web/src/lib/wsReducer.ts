@@ -1,9 +1,8 @@
 /**
  * Pure function that maps a known WS event onto the run-state cache.
  *
- * Extracted from the React hook so the highest-risk piece of Phase 8 is
- * testable in isolation (Vitest, environment: "node"). Per
- * phase-8-design-memo §F + §M.
+ * Extracted from the React hook so the highest-risk piece of the status stream is
+ * testable in isolation (Vitest, environment: "node").
  *
  * Invariants:
  *  - `state.full` is a full replace (it IS a RunStateView).

@@ -13,13 +13,13 @@ export interface InlinePromptCardProps {
 }
 
 /**
- * Design-system §6.15 + ux-flows §2 VK flow + F# UX-B.multi-vk.
+ * Design-system §6.15 + ux-flows §2 VK flow.
  *
  * One paste-only input per enabled VK target lacking a credential.
  * Passive validation hint (informational, not blocking). Buttons
- * `lg` not `xl` — hero owns `xl` (F# UI-C.start-width).
+ * `lg` not `xl` — hero owns `xl`.
  *
- * Phase 8 minimal SecretField — Phase 9's full SecretField component
+ * Minimal secret input: the full SecretField component
  * (with reveal-mask transitions) is unnecessary here: the input is
  * single-use paste, never recalled.
  */
@@ -68,7 +68,7 @@ export function InlinePromptCard({
               </span>
               <input
                 type="password"
-                // Reviewer M-1: `autocomplete="off"` is ignored by Chrome/
+                // `autocomplete="off"` is ignored by Chrome/
                 // Firefox on password fields; `new-password` is the
                 // documented way to suppress autofill on a paste-only
                 // field whose value must never persist.

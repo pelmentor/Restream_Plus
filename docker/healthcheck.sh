@@ -1,6 +1,6 @@
 #!/bin/sh
 # Restream_Plus — Docker HEALTHCHECK target.
-# Phase 10 §H. Probes /livez ONLY.
+# Probes /livez ONLY.
 #
 # Why /livez and NOT /readyz:
 #   /readyz returns 503 until the master passphrase is loaded. In paste

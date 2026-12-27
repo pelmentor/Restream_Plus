@@ -13,7 +13,7 @@ to either purpose (key length, AAD shape, …) bumps the info string
 and forces re-derivation rather than silently breaking on read.
 
 A *different* third info, `session-token-mac-v1`, was added in the
-ADR-0006 amendment that accompanied Phase 3 (auth). It keys the HMAC
+ADR-0006 amendment. It keys the HMAC
 fingerprint of opaque session cookie values stored at
 `sessions.token_hash`. It is structurally unrelated to the dropped
 `session-cookie-mac` (which was meant for *signed* cookies, the

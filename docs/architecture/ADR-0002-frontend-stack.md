@@ -15,11 +15,11 @@ What matters for the choice:
 
 1. **Component-level state + real-time updates from a WebSocket.** Live
    bitrate/fps tiles must update at 1 Hz without re-rendering the world.
-2. **Design tokens and theming.** UI/UX prompts require a light/dark/system
+2. **Design tokens and theming.** UI/UX requirements require a light/dark/system
    theme toggle as a default, WCAG AA contrast, and a clean design-token
    surface. The chosen stack must let us define tokens once and consume
    them in components without fighting the framework.
-3. **DX for the only developer (me + the user).** Hot reload, type safety,
+3. **Developer experience for a single maintainer.** Hot reload, type safety,
    and a component library or primitives that don't need months of design
    work to look professional.
 4. **Bundle size + complexity.** Has to fit in the static assets served by
@@ -44,7 +44,7 @@ Specific deps:
   Settings forms).
 - `zod` (form validation, runtime type-checks at the API boundary —
   matched 1:1 with the Pydantic v2 models on the backend, but we own
-  separate definitions because RULE №2 forbids generated cross-language
+  separate definitions because we do not want generated cross-language
   shims that we'd be locked into).
 - `react-hook-form` (form state for Settings).
 - No state management library. React's built-ins + react-query cover the
@@ -54,7 +54,7 @@ Specific deps:
 
 **Easier:**
 - Tailwind v4's `@theme` block lets us declare design tokens as CSS custom
-  properties at the source. The UX-architect prompt mandates a CSS
+  properties at the source. The design calls for a CSS
   variable-driven token system; Tailwind v4 *is* that, and gives us the
   utility ergonomics on top for free.
 - Radix primitives ship accessible interaction logic (focus-trap in dialogs,
@@ -72,7 +72,7 @@ Specific deps:
 - Tailwind v4 changed `tailwind.config.js` → CSS-first `@theme`. If we ever
   need a config-driven plugin ecosystem, we'd feel it. We don't.
 - Two type systems on the wire (Pydantic on backend, Zod on frontend). We
-  accept the duplication as an intentional decoupling — see RULE №2.
+  accept the duplication as an intentional decoupling.
 
 **Rejected alternatives:**
 - **SvelteKit 2**: smaller bundle, less boilerplate. Rejected because the

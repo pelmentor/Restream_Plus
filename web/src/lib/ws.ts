@@ -1,7 +1,7 @@
 /**
  * WebSocket plumbing for the /ws status stream.
  *
- * Phase 7 ships this as a module-singleton class. Phase 8's
+ * A module-singleton class. The
  * `useStatusStream` hook will subscribe; the singleton prevents a 10-
  * component subscribe from opening 10 sockets.
  *
@@ -15,8 +15,8 @@
  *
  * Envelope: only `{v: 1, event, data}` shapes dispatch; future v ignored.
  *
- * Phase 7 does NOT call `connect()` from anywhere — the singleton is
- * inert. Phase 8 starts it from `<RequireAuth>`'s post-success effect.
+ * The class does NOT call `connect()` from anywhere — the singleton is
+ * inert. `useStatusStream` starts it from `<RequireAuth>`'s post-success effect.
  */
 
 import { ApiError, globalApiErrorBus } from "./api";

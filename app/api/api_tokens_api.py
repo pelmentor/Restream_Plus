@@ -2,7 +2,7 @@
 
 The plaintext token is shown EXACTLY ONCE — in the `POST` response
 body — and never persisted in cleartext (only the HMAC fingerprint
-is stored, per ADR-0005). The Phase-9 UI surfaces the plaintext via
+is stored, per ADR-0005). The UI surfaces the plaintext via
 the `OneTimeRevealBanner`.
 
 Revoke is reprompt-protected per ADR-0005: a stolen cookie should

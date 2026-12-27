@@ -31,7 +31,7 @@ const sizes: Record<ButtonSize, string> = {
   sm: "h-7  px-3 text-xs",
   md: "h-9  px-4 text-sm",
   lg: "h-11 px-5 text-base",
-  // xl reserved for the Phase-8 START/STOP hero (design-system §6.1
+  // xl reserved for the START/STOP hero (design-system §6.1
   // width bounds enforced inline).
   xl: "h-20 px-8 text-(length:--text-display-sm) font-bold min-w-[280px] max-w-[420px]",
 };

@@ -105,14 +105,6 @@ on the package page. For any non-trivial bump (minor+), cosign-verify
 and follow [upgrade.md](upgrade.md). For trivial patches, follow the
 release-notes guidance.
 
-### Prune per-target worker logs
-
-```bash
-# Default retention is 14 days (settings.log_retention_days); the
-# panel exposes a knob under Settings → Logs.
-docker exec restream-plus sh -c "find /data/logs/target-*/ -type f -mtime +14 -delete 2>/dev/null"
-```
-
 ## Quarterly
 
 ### Platform-URL drift check
@@ -132,7 +124,7 @@ notify operators in the next release notes.
 ### Verify GHCR retention policy
 
 Per [ghcr-retention.md](ghcr-retention.md) — the policy is "untagged
-> 30 days deleted; tagged never auto-deleted" (PA-31). Run the
+> 30 days deleted; tagged never auto-deleted". Run the
 verification snippet from that doc.
 
 ### Review API tokens
@@ -226,14 +218,14 @@ closes, OBS reconfigured with the old key will be rejected at
 The login form has in-memory rate limiting (ADR-0005). If you trip
 it accidentally (mistyped password a few times), the lockout state is
 in process memory — restart the container to reset it. Use a
-graceful stop (S-8) rather than `docker restart` so the existing
+graceful stop rather than `docker restart` so the existing
 session gets its 30-second drain:
 
 ```bash
 docker stop -t 30 restream-plus && docker start restream-plus
 ```
 
-This is documented here so you stop opening tickets for it (BA-20).
+This is documented here so you stop opening tickets for it.
 
 ## Log rotation
 
@@ -260,9 +252,9 @@ can carry ingest-key fragments and should be filtered before egress.
 ## Log handling for support
 
 `/data/logs/nginx-error.log` MUST be assumed to contain ingest-key
-fragments in upstream HTTP error context (Phase 10 §I).
+fragments in upstream HTTP error context.
 **Do not paste `/data/logs/` files into public issues, chat threads,
-or support forms** (S-22).
+or support forms**.
 
 For support, share filtered `docker logs` instead. The sed pipeline
 below catches the obvious key-shaped tokens; it is NOT a guarantee
@@ -284,7 +276,7 @@ chars). It will redact legitimate hashes / commit SHAs in the log;
 that's acceptable — better to over-redact than to leak. After running
 the pipeline, open `support-bundle.txt` in a pager and scan for any
 remaining tokens, ingest URLs, target labels you don't want public,
-or anything that looks like it could be a secret (S-23). When in
+or anything that looks like it could be a secret. When in
 doubt, do not attach the file.
 
 ## Verify
@@ -319,4 +311,4 @@ docker logs --since 1h restream-plus 2>&1 | grep -i 'schema' || echo "ok: no sch
 - [upgrade.md](upgrade.md)
 - [ghcr-retention.md](ghcr-retention.md)
 - [ADR-0011](../architecture/ADR-0011-health-liveness.md) — health endpoints.
-- [phase-10-design-memo.md §I](../architecture/phase-10-design-memo.md) — nginx log redaction.
+

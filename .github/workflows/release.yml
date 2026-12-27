@@ -7,18 +7,18 @@
 #           + :sha-<short>
 # Supply-chain artifacts: SLSA provenance (mode=max), per-arch SPDX SBOM
 # (build-time attestation), grype scan, cosign keyless OIDC signature.
-# Tag immutability: PA-19 — refuses to overwrite an existing :vX.Y.Z tag.
+# Tag immutability: refuses to overwrite an existing :vX.Y.Z tag.
 #
 # Differences from build-image.yml:
 #   - tag-triggered (not branch-triggered)
-#   - tag set includes :vX.Y.Z + :vX.Y + :vX + :latest (PA-20: :latest moves
+#   - tag set includes :vX.Y.Z + :vX.Y + :vX + :latest (:latest moves
 #     only here, and only for stable non-pre-release non-v0 tags)
 #   - explicit pre-publish gate (preflight::tag-immutability) authenticates
-#     to GHCR before probing (H1 sec fix — unauthenticated probe used to
-#     bypass PA-19 silently)
+#     to GHCR before probing (an unauthenticated probe used to
+#     bypass the check silently)
 #   - workflow_dispatch accepts a tag input
 #
-# DIGEST HANDOFF (C1/H5c fix): same upload-artifact + download-artifact
+# DIGEST HANDOFF: same upload-artifact + download-artifact
 # pattern as build-image.yml.
 
 name: release
@@ -49,8 +49,8 @@ env:
 jobs:
   # ---------------------------------------------------------------------------
   # Preflight:
-  #   - PA-19 tag immutability — authenticated check whether tag exists on GHCR.
-  #   - PA-13 checksums.env validation (via safe parser).
+  #   - Tag immutability — authenticated check whether tag exists on GHCR.
+  #   - checksums.env validation (via safe parser).
   #   - SOURCE_DATE_EPOCH for reproducible image timestamps.
   # ---------------------------------------------------------------------------
   preflight:
@@ -87,12 +87,12 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: PA-19 tag immutability check (authenticated, error-disambiguated)
-        # H1 sec fix — the prior implementation used an unauthenticated
+      - name: Tag immutability check (authenticated, error-disambiguated)
+        # The prior implementation used an unauthenticated
         # `docker manifest inspect`, which treats ANY non-zero exit as
         # "tag absent". For private GHCR repos, an auth-required 401
         # was indistinguishable from a "manifest unknown" 404 — silent
-        # PA-19 bypass. The fix logs in first, then inspects the
+        # bypass of the check. The fix logs in first, then inspects the
         # stderr to disambiguate.
         #
         # `docker manifest inspect` exit codes / output:
@@ -117,7 +117,7 @@ jobs:
               inspect_rc=$?
           fi
           if [ "${inspect_rc}" -eq 0 ] || printf '%s' "${inspect_out}" | grep -q '"schemaVersion"'; then
-              echo "::error::PA-19: tag :${TAG} already exists on GHCR — refusing to overwrite"
+              echo "::error::tag :${TAG} already exists on GHCR — refusing to overwrite"
               exit 1
           fi
           if printf '%s' "${inspect_out}" | grep -qiE 'manifest unknown|not found|no such manifest|name unknown'; then
@@ -125,12 +125,12 @@ jobs:
               exit 0
           fi
           if printf '%s' "${inspect_out}" | grep -qiE 'unauthorized|denied|authentication required'; then
-              echo "::error::PA-19: unexpected auth error after login — investigate"
+              echo "::error::unexpected auth error after login — investigate"
               echo "${inspect_out}" >&2
               exit 1
           fi
           # Unknown error — fail closed.
-          echo "::error::PA-19: unexpected error from docker manifest inspect (rc=${inspect_rc})"
+          echo "::error::unexpected error from docker manifest inspect (rc=${inspect_rc})"
           echo "${inspect_out}" >&2
           exit 1
 
@@ -216,9 +216,9 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-      # ---- Build-time smoke (PA-27) ----
+      # ---- Build-time smoke ----
       - name: Pull just-built image by digest
-        # H3 code: explicit set -euo pipefail for parity with the equivalent
+        # Explicit set -euo pipefail for parity with the equivalent
         # step in build-image.yml (defense in depth — GHA's default `bash -e`
         # would catch this anyway, but being explicit prevents future regressions).
         run: |
@@ -232,10 +232,10 @@ jobs:
           IMAGE_REF: smoke:${{ matrix.arch_tag }}
         run: |
           set -euo pipefail
-          # H1 — image size ≤ 720 MB. The 420 MB target from Phase 10
+          # H1 — image size ≤ 720 MB. An earlier 420 MB target
           # was speculation never validated by a real Docker build;
           # ci.yml H1 (lines 323-337) documents the bump to 720 MB
-          # after first real measurement (Phase 11 round-6). Keep
+          # after first real measurement. Keep
           # this threshold in lockstep with ci.yml + build-image.yml.
           size_bytes=$(docker image inspect "$IMAGE_REF" --format='{{.Size}}')
           size_mb=$(( size_bytes / 1024 / 1024 ))
@@ -291,7 +291,7 @@ jobs:
           docker tag  "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${digest}" runtime-smoke:amd64
 
       - name: Runtime smoke
-        # M7 sec — see build-image.yml::smoke comment about not adding
+        # See build-image.yml::smoke comment about not adding
         # docker inspect to debug (env vars leak to public log).
         run: |
           set -euo pipefail
@@ -366,11 +366,11 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # Merge + tag + cosign sign. Tag set per F.1:
-  #   :vX.Y.Z   (immutable; PA-19 gated above)
+  #   :vX.Y.Z   (immutable; gated above)
   #   :vX.Y     (mutable major.minor)
   #   :vX       (mutable major; disabled for v0.*)
-  #   :latest   (PA-20 — moves only here, only for stable non-pre-release
-  #              non-v0 tags; H1 code-reviewer fix)
+  #   :latest   (moves only here, only for stable non-pre-release
+  #              non-v0 tags)
   #   :sha-<short>
   # ---------------------------------------------------------------------------
   merge-and-sign:
@@ -402,7 +402,7 @@ jobs:
         uses: docker/metadata-action@030e881283bb7a6894de51c315a6bfe6a94e05cf # v6.0.0
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          # H1 code-reviewer fix — :latest now requires BOTH (a) no '-' in
+          # :latest now requires BOTH (a) no '-' in
           # the tag (excludes pre-releases like v1.0.0-rc.1) AND (b) tag
           # doesn't start with v0. (mirror of the :vX major-tag rule). The
           # prior config moved :latest on v0.x.y stable releases, which
@@ -446,7 +446,7 @@ jobs:
           first_tag=$(echo "${{ steps.meta.outputs.tags }}" | head -n1)
           merged_digest=$(docker buildx imagetools inspect "${first_tag}" --format '{{json .Manifest.Digest}}' | tr -d '"')
 
-          # L2 sec — empty/malformed digest guard.
+          # Empty/malformed digest guard.
           if [ -z "${merged_digest}" ] || ! printf '%s' "${merged_digest}" | grep -qE '^sha256:[a-f0-9]{64}$'; then
               echo "::error::merged digest empty or malformed: '${merged_digest}'"
               exit 1

@@ -7,33 +7,24 @@ audience: maintainer
 # GHCR retention
 
 How the GHCR registry is pruned, what's protected, and how to verify
-the policy matches PA-31.
+the policy matches the one below.
 
 ## What this configures
 
 The container-package retention rule on
 `ghcr.io/<OWNER>/restream-plus`. Untagged manifests get deleted after
-30 days; tagged manifests are never auto-deleted (PA-19 tag
-immutability).
+30 days; tagged manifests are never auto-deleted (tag immutability).
 
 ## Contract
 
-From [phase-11-design-memo.md §K](../architecture/phase-11-design-memo.md):
+Untagged manifests older than 30 days are deleted; tagged manifests are
+never auto-deleted.
 
-> **PA-31 (GHCR retention)**: untagged > 30 days deleted; tagged never
-> auto-deleted.
-
-Rationale: multi-arch manifest lists (the thing operators pull as
-`:vX.Y.Z`) reference per-arch digests (the amd64-only and arm64-only
-sub-images). When `:edge` is bumped, the prior `:edge` manifest-list
-overwrite leaves the per-arch digests *untagged* — still in storage,
-costing $. After 30 days they are presumed not-being-rolled-back-to.
-
-## Image tag policy (the same block as deployment.md / release-checklist.md — S-5)
+## Image tag policy (the same block as deployment.md / release-checklist.md)
 
 | Tag | Moves on | Use for |
 | --- | --- | --- |
-| `:vX.Y.Z` | Never (immutable per PA-19) | **Production.** Pin this. |
+| `:vX.Y.Z` | Never (immutable) | **Production.** Pin this. |
 | `:vX.Y` | Each patch release | Auto-patching stage / non-prod. |
 | `:vX` | Each minor release | Non-prod. |
 | `:latest` | Each stable release tag (NOT main HEAD) | "Current stable" — moves silently on `docker pull`. Not recommended for production. |
@@ -53,8 +44,7 @@ Configure:
 - **Retain for:** `30 days`
 - **Apply to:** `Untagged versions`
 
-(Tagged versions remain forever — this is intentional and matches the
-PA-19 contract.)
+(Tagged versions remain forever — this is intentional and matches tag immutability.)
 
 ## How to verify
 
@@ -90,8 +80,7 @@ they pulled:
   gets a permanent image *as long as any tag still references the
   manifest list*. A pure-untagged digest survives the 30-day window
   only by accident.
-- **Pulling `:vX.Y.Z`** is permanent — the tag is immutable per
-  PA-19, and the manifest list it points at always retains its
+- **Pulling `:vX.Y.Z`** is permanent — the tag is immutable, and the manifest list it points at always retains its
   per-arch sub-images.
 - **Pulling `:sha-<short>`** is at risk after 30 days if no semver
   tag promoted that commit's build. `:sha-<short>` is a debugging
@@ -106,7 +95,7 @@ recommendation (always pin `:vX.Y.Z`) is owned by
 | Drift | Consequence |
 | --- | --- |
 | Retention off / not configured | Registry grows forever. Cost surprise on the GHCR billing page. |
-| Retention applies to "All versions" instead of "Untagged versions" | A semver tag gets deleted after its retention window — violates PA-19 and breaks every operator who pinned that tag. **High-severity.** Re-apply with the correct filter immediately. |
+| Retention applies to "All versions" instead of "Untagged versions" | A semver tag gets deleted after its retention window — violates tag immutability and breaks every operator who pinned that tag. **High-severity.** Re-apply with the correct filter immediately. |
 | Retention window too short (< 7 days) | An operator pinning `:sha-<short>` for a debugging session may find the image pruned before they're done. Bump back to 30 days. |
 
 ## See also
@@ -114,4 +103,4 @@ recommendation (always pin `:vX.Y.Z`) is owned by
 - [release-checklist.md](release-checklist.md) — step 10 verifies this.
 - [branch-protection.md](branch-protection.md) — companion repo-settings doc.
 - [deployment.md](deployment.md) — operator-side tag pinning policy.
-- [phase-11-design-memo.md §K](../architecture/phase-11-design-memo.md) — PA-31 canonical statement.
+

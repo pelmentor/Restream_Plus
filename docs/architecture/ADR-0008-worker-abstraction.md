@@ -7,7 +7,7 @@ Accepted — 2026-05-15
 
 ADR-0003 originally specified `ffmpeg ... -c copy ...` as the fan-out
 implementation, with the control plane supervising the processes. The
-Software Architect review (F# SA-D2) flagged that this conflates two
+This conflates two
 concerns:
 
 1. *Worker* — the entity that pushes the local RTMP feed to one remote
@@ -18,10 +18,10 @@ concerns:
 
 The same review surfaced two adjacent issues:
 
-- **Worker-set per Target** (F# BA-5): YouTube backup-ingest is 1 Target
+- **Worker-set per Target**: YouTube backup-ingest is 1 Target
   → 2 Workers. VK is 1 Target → 1 Worker with a per-session credential
   hook. The state machine in ADR-0003 was 1:1, with no aggregation rule.
-- **Log redaction invariant** (F# SA-A leak): ffmpeg writes the output
+- **Log redaction invariant**: ffmpeg writes the output
   URL with the embedded stream key to stderr on error. Per-target log
   files at `/data/logs/target-<id>.log` must never persist plaintext
   keys, by construction — not by hope.
@@ -90,7 +90,7 @@ The aggregation rule from worker health → target health is type-specific:
 Adding YouTube backup is a Settings toggle that spawns/teardown's the
 backup worker; the Target lifecycle does not change.
 
-### Server-computed args (F# SA-E.locked-args)
+### Server-computed args
 
 `WorkerSpec.args` is computed server-side from a typed `FFmpegArgsPlan`
 struct. No user-supplied string ever lands in `args` except the values
@@ -100,7 +100,7 @@ container flags. The user controls **which target** and **whether
 enabled**; the application controls **how to push**.
 
 ```python
-# Concrete spec, not user-tunable. Locked. Per F# SA-E.buf.
+# Concrete spec, not user-tunable. Locked.
 FFMPEG_BASE_ARGS = [
     "ffmpeg",
     "-hide_banner",
@@ -138,15 +138,14 @@ the flags above). The parser is a small state machine that:
 If stdout is silent for > `STALL_TIMEOUT` (default 5 s), the supervisor
 treats it as a stall and transitions the worker to `error`.
 
-### The log-redaction sink (F# SA-A leak)
+### The log-redaction sink
 
 Every Worker's stderr (and any other byte stream that might contain a
 URL with an embedded key) passes through a `RedactionSink` before being
-written to **any** sink: in Phase 5 that means a per-worker in-memory
+written to **any** sink: in v1 that means a per-worker in-memory
 ring buffer (cap ~200 lines, surfaced to the WS slide-out) and a
 `structlog` event per line. **Disk writes to
-`/data/logs/target-<id>.log` with rotation are deferred to Phase 9
-(container)** — the redaction contract is identical, only the set of
+`/data/logs/target-<id>.log` with rotation are deferred** — the redaction contract is identical, only the set of
 destinations expands. The `RedactionSink` is composed with the
 process-global `CredentialRegistry` from `app/logging_setup.py`:
 the supervisor registers the plaintext stream key in the registry
@@ -179,7 +178,7 @@ The invariant — *no per-target log file ever contains a key in
 plaintext* — is asserted in tests with property-based generation. CI
 fails if the invariant breaks.
 
-### Crash on supervisor exit (F# BA-2b)
+### Crash on supervisor exit
 
 The supervisor's main task is wrapped in an `asyncio.TaskGroup` such
 that, on cancellation or unhandled exception, the `finally` block
@@ -216,7 +215,7 @@ itself reap our children — we must do it explicitly. This is the
 - **Keep ffmpeg-specific supervisor; add a separate "WHIP supervisor"
   later** — duplicates state-machine logic. Reuse via the abstraction
   is the cheaper path overall.
-- **Allow users to override ffmpeg args** — F# SA-E.locked-args.
+- **Allow users to override ffmpeg args** —
   Convenience for power users, but it would resurrect the
   no-transcoding rule as a user-violatable convention. Rejected.
 

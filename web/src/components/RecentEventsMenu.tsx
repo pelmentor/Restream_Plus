@@ -12,7 +12,7 @@ import {
 /**
  * Design-system §6.21 + ux-flows §1: bell with unseen-count dot;
  * 320px dropdown listing last 50 in-session events. NOT persisted.
- * Events are pushed by `StatusStreamHost` per phase-8-design-memo §O.
+ * Events are pushed by `StatusStreamHost`.
  */
 export function RecentEventsMenu(): ReactNode {
   const { events, unseenCount } = useRecentEvents();
@@ -30,7 +30,7 @@ export function RecentEventsMenu(): ReactNode {
         setOpen(false);
       }
     };
-    // Reviewer L-2: keyboard escape for the disclosure (ARIA APG).
+    // keyboard escape for the disclosure (ARIA APG).
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === "Escape") setOpen(false);
     };

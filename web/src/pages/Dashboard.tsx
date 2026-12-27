@@ -18,10 +18,10 @@ import { t } from "@/messages";
 
 /**
  * The Dashboard. Composes the hero, the tile grid, the slide-out, the
- * reconnecting banner. Per phase-8-design-memo §I/L/T.
+ * reconnecting banner.
  *
  * URL state: `?target=<id>` opens the matching tile's details
- * slide-out (UX Q11 / SA Q8). Unknown id silently closes.
+ * slide-out. Unknown id silently closes.
  */
 export function Dashboard(): ReactNode {
   const { runState, isPending: runPending } = useRunState();
@@ -40,8 +40,8 @@ export function Dashboard(): ReactNode {
   const openTarget =
     openTargetId === null ? null : (targets.find((tt) => tt.id === openTargetId) ?? null);
 
-  // Reviewer M-4: the most-recently-opened tile button — focus returns
-  // here when the slide-out closes (F# UX-F.focus-slideout).
+  // the most-recently-opened tile button — focus returns
+  // here when the slide-out closes.
   const activatorRef = useRef<HTMLButtonElement | null>(null);
 
   const enabledTargets = useMemo(

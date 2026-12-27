@@ -1,7 +1,7 @@
 """Auth router — login / logout / unlock / change-password / reprompt.
 
 Exercises the BackgroundTask rehash via a slow Argon2 stand-in is
-out of scope (we trust the verifier tests in Phase 3); we DO assert
+out of scope (we trust the verifier tests); we DO assert
 that the BG task IS scheduled when `needs_rehash` is True by
 inspecting `BackgroundTasks` behavior through the response side.
 """
